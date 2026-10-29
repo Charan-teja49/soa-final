@@ -1,0 +1,9 @@
+ALTER TABLE venues ADD COLUMN latitude DOUBLE PRECISION, ADD COLUMN longitude DOUBLE PRECISION;
+ALTER TABLE venues ADD CONSTRAINT venue_coordinate_pair CHECK ((latitude IS NULL AND longitude IS NULL) OR (latitude IS NOT NULL AND longitude IS NOT NULL AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180));
+INSERT INTO venues(id,name,city,address,capacity,latitude,longitude) VALUES
+('river-vja','Riverfront Demo Stage','Vijayawada','Berm Park area, Vijayawada, Andhra Pradesh',96,16.5013,80.6277),
+('arts-gnt','Guntur Demo Arts Hall','Guntur','Brodipet, Guntur, Andhra Pradesh',96,16.3067,80.4365);
+INSERT INTO seat_definitions SELECT v.id,chr(65+r)||n::text,CASE WHEN r<2 THEN 'VIP' WHEN r<5 THEN 'PREMIUM' ELSE 'STANDARD' END,chr(65+r),n,CASE WHEN r=7 AND n IN(1,2) THEN 'ACCESSIBLE' ELSE 'STANDARD' END FROM venues v CROSS JOIN generate_series(0,7) r CROSS JOIN generate_series(1,12) n WHERE v.id IN('river-vja','arts-gnt');
+INSERT INTO events(id,title,category,city,venue_id,start_time,end_time,sales_start_at,sales_end_at,price,description,image,status) VALUES
+('krishna-sessions','Krishna River Sessions','Music','Vijayawada','river-vja','2026-12-06 18:00+05:30','2026-12-06 21:00+05:30','2026-10-01 00:00+05:30','2026-12-06 17:00+05:30',799,'Fictional Vijayawada showcase. Organizer must verify the illustrative venue pin and replace this sample event before live sales.','https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1200','ON_SALE'),
+('guntur-arts','Guntur Arts Evening','Theatre','Guntur','arts-gnt','2026-12-13 19:00+05:30','2026-12-13 21:00+05:30','2026-10-01 00:00+05:30','2026-12-13 18:00+05:30',499,'Fictional Guntur arts event. Organizer must verify the illustrative venue pin and replace this sample event before live sales.','https://images.unsplash.com/photo-1503095396549-807759245b35?w=1200','ON_SALE');

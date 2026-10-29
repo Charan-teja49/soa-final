@@ -1,0 +1,61 @@
+{
+  "executedAt": "2026-10-27T17:11:25.183Z",
+  "checks": [
+    {
+      "check": "Vijayawada and Guntur persisted catalogue",
+      "status": "PASS"
+    },
+    {
+      "check": "Missing Razorpay keys safely disable payment",
+      "status": "PASS"
+    },
+    {
+      "check": "Registration returns customer role and signed access token",
+      "status": "PASS"
+    },
+    {
+      "check": "Customer cannot create venues",
+      "status": "PASS"
+    },
+    {
+      "check": "Invalid venue coordinate rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "Custom city, venue pin, generated seat map and event publishing",
+      "status": "PASS"
+    },
+    {
+      "check": "Published venue/schedule cannot be silently changed",
+      "status": "PASS"
+    },
+    {
+      "check": "Server hold and owner-aware live availability",
+      "status": "PASS"
+    },
+    {
+      "check": "Payment creation blocked without provider keys",
+      "status": "PASS"
+    },
+    {
+      "check": "Demo confirmation cannot bypass Razorpay in live mode",
+      "status": "PASS"
+    },
+    {
+      "check": "Released hold frees actual inventory",
+      "status": "PASS"
+    },
+    {
+      "check": "Unsigned payment webhook is rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "Administrator payment monitoring endpoint",
+      "status": "PASS"
+    },
+    {
+      "check": "SSE revision updates from running backend",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "verifiedOn": "2026-10-28",
+  "checks": [
+    {
+      "check": "Server-backed administrator sign-in at packaged website",
+      "status": "PASS"
+    },
+    {
+      "check": "Gold1 plus Silver2: subtotal3497, fee175, tax32, total3704",
+      "status": "PASS"
+    },
+    {
+      "check": "Checkout refresh restores zone names, quantities, admission types and authoritative totals",
+      "status": "PASS"
+    },
+    {
+      "check": "UPI, card and more methods display guidance; no raw payment credential fields",
+      "status": "PASS"
+    },
+    {
+      "check": "Payment submission disabled without merchant keys",
+      "status": "PASS"
+    },
+    {
+      "check": "Mobile checkout checked at434 CSS pixels with no horizontal overflow",
+      "status": "PASS"
+    },
+    {
+      "check": "Pass layout checked at1600 CSS pixels with no horizontal overflow",
+      "status": "PASS"
+    },
+    {
+      "check": "New Mangalagiri venue and120-capacity event created through creator form",
+      "status": "PASS"
+    },
+    {
+      "check": "Gold and Silver first-come seated plus custom Fan pit standing at its own price",
+      "status": "PASS"
+    },
+    {
+      "check": "121-pass allocation rejected against120 venue capacity",
+      "status": "PASS"
+    },
+    {
+      "check": "Published admission fields locked; fictional event cancelled through creator form",
+      "status": "PASS"
+    },
+    {
+      "check": "Venue map and directions links preserve saved coordinates",
+      "status": "PASS"
+    },
+    {
+      "check": "Organizer monitor changed Gold39available1held to40available0held after release in another tab",
+      "status": "PASS"
+    },
+    {
+      "check": "npm run dev starts backend then Vite from actual Desktop folder",
+      "status": "PASS"
+    },
+    {
+      "check": "Dev proxy sign-in with browser Origin returns200",
+      "status": "PASS"
+    },
+    {
+      "check": "Back after direct checkout refresh returns to pass selection with existing hold locked",
+      "status": "PASS"
+    },
+    {
+      "check": "Guntur numbered seatA1 remains bookable: server-priced total951; refresh and release pass",
+      "status": "PASS"
+    }
+  ],
+  "realPaymentCharge": "NOT_RUN_MERCHANT_KEYS_NOT_CONFIGURED",
+  "realDeviceGPS": "NOT_REQUESTED_MOCKED_COMPONENT_TESTS_PASSED",
+  "fixtureHolds": "ALL_RELEASED",
+  "fictionalCreatorEvent": "CANCELLED",
+  "screenshots": [
+    "screenshots/stagefront-zone-passes-desktop.png",
+    "screenshots/stagefront-zone-checkout-mobile.png"
+  ]
+}

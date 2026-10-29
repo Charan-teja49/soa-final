@@ -1,0 +1,7 @@
+# Local verification after Maven package; deployment can use the multi-stage Dockerfile.
+FROM eclipse-temurin:21-jre-alpine
+ARG SERVICE
+WORKDIR /app
+COPY ${SERVICE}/target/${SERVICE}-1.0.0.jar app.jar
+USER 10001
+ENTRYPOINT ["java","-jar","/app/app.jar"]

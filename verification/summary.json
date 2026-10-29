@@ -1,0 +1,132 @@
+{
+  "verifiedOn": "2026-10-28",
+  "frontend": {
+    "tests": 54,
+    "failures": 0,
+    "errors": 0,
+    "files": 10
+  },
+  "backend": {
+    "tests": 35,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "api": {
+    "executedAt": "2026-10-28T04:07:05.749Z",
+    "base": "http://127.0.0.1:3000/api",
+    "checks": [
+      {
+        "check": "Live catalogue: Vijayawada, Guntur, reserved seats and zone passes",
+        "status": "PASS"
+      },
+      {
+        "check": "Payment readiness endpoint is reachable",
+        "status": "PASS"
+      },
+      {
+        "check": "Customer registration and server-authorized administrator login",
+        "status": "PASS"
+      },
+      {
+        "check": "Protected administration and customer role restrictions",
+        "status": "PASS"
+      },
+      {
+        "check": "Custom city/venue persists; invalid coordinates rejected",
+        "status": "PASS"
+      },
+      {
+        "check": "Creator configures separately priced zones; venue capacity and published immutability enforced",
+        "status": "PASS"
+      },
+      {
+        "check": "Mixed Gold/Silver hold has server-calculated quantity, prices, fees and no assigned seats",
+        "status": "PASS"
+      },
+      {
+        "check": "Live per-zone capacity counts and private inventory identifiers",
+        "status": "PASS"
+      },
+      {
+        "check": "Owned holds stay private; authorized management sees zone summaries",
+        "status": "PASS"
+      },
+      {
+        "check": "Invalid zones, seat-bypass attempts, fractional and excessive quantities rejected",
+        "status": "PASS"
+      },
+      {
+        "check": "12 simultaneous attempts for the last Silver pass: exactly one accepted",
+        "status": "PASS"
+      },
+      {
+        "check": "Missing provider keys safely block payment orders",
+        "status": "PASS"
+      },
+      {
+        "check": "Live tickets cannot be confirmed with fake/demo payment",
+        "status": "PASS"
+      },
+      {
+        "check": "Booking history preserves zone names, admission types and prices",
+        "status": "PASS"
+      },
+      {
+        "check": "Released holds restore each zone capacity",
+        "status": "PASS"
+      },
+      {
+        "check": "Existing numbered seat booking and release remain working",
+        "status": "PASS"
+      },
+      {
+        "check": "Account saved events add/remove",
+        "status": "PASS"
+      },
+      {
+        "check": "Real-time inventory stream reachable through gateway",
+        "status": "PASS"
+      },
+      {
+        "check": "Unsigned payment notifications rejected",
+        "status": "PASS"
+      }
+    ]
+  },
+  "externalRazorpayCheckout": "PENDING_MERCHANT_TEST_CREDENTIALS",
+  "realDeviceGPS": "NOT_REQUESTED_COMPONENT_TESTED_WITH_MOCKED_POSITIONS",
+  "desktopSource": "Final source hashes verified at handoff; secrets excluded",
+  "paymentMethods": {
+    "choices": [
+      "UPI",
+      "Credit / debit card",
+      "Other Razorpay options"
+    ],
+    "frontendAndProviderTests": 22,
+    "browserChecked": true,
+    "rawCardFieldsInStageFront": false,
+    "providerTransaction": "PENDING_MERCHANT_CREDENTIALS"
+  },
+  "zonePasses": {
+    "implemented": true,
+    "reservedSeatCompatibility": true,
+    "liveRuntime": "PASS_19_API_CHECKS",
+    "fictionalShowcase": "riverfront-passes",
+    "browser": "PASS_17_RECORDED_CHECKS"
+  },
+  "startupRepair": {
+    "cause": "Saved configuration and recreated containers did not match persisted PostgreSQL role; localhost trust hid the mismatch",
+    "preservesData": true,
+    "devStartsBackend": true,
+    "sameOriginDevProxy": true,
+    "databaseRoleAlignedWithoutDataLoss": true,
+    "networkAuthenticationVerified": true
+  },
+  "launch": {
+    "packaged": "http://127.0.0.1:3000",
+    "development": "http://127.0.0.1:5173",
+    "actualDesktopBuildPassed": true,
+    "allEightContainersHealthy": true
+  }
+}

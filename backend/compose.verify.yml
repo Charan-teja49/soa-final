@@ -1,0 +1,11 @@
+services:
+  discovery:
+    build: {dockerfile: Dockerfile.runtime}
+  user-service:
+    build: {dockerfile: Dockerfile.runtime}
+  event-service:
+    build: {dockerfile: Dockerfile.runtime}
+  booking-service:
+    build: {dockerfile: Dockerfile.runtime}
+  gateway:
+    build: {dockerfile: Dockerfile.runtime}

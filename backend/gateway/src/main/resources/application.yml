@@ -1,0 +1,44 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@remoteAddressKeyResolver}"
+                redis-rate-limiter.replenishRate: 20
+                redis-rate-limiter.burstCapacity: 40
+          routes:
+            - id: availability
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/events/*/availability,/api/events/*/stream
+            - id: bookings
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/bookings/**,/api/payments,/api/payments/**,/api/admin/bookings,/api/admin/payments
+            - id: users
+              uri: lb://user-service
+              predicates:
+                - Path=/api/auth/**,/api/users/**,/api/admin/users/**
+            - id: events
+              uri: lb://event-service
+              predicates:
+                - Path=/api/events/**,/api/venues/**,/api/admin/events
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,27 @@
+server:
+  port: 8082
+spring:
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  application:
+    name: event-service
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/stagefront_event}
+    username: ${DB_USER:stagefront}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+  flyway:
+    enabled: true
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+stagefront:
+  jwt-secret: ${JWT_SECRET}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

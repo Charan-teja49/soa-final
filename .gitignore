@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+dist/
+backend/**/target/
+backend/.tools/
+.env
+*.log
+*.tar.gz
+.sites/
+test-results/
+*.tsbuildinfo

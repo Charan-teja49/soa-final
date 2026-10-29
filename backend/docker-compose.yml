@@ -1,0 +1,148 @@
+name: stagefront-events
+services:
+  postgres:
+    restart: unless-stopped
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: stagefront
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$${POSTGRES_PASSWORD}\" psql -h postgres -U stagefront -d postgres -tAc 'SELECT 1' >/dev/null"]
+      interval: 5s
+      retries: 20
+  redis:
+    restart: unless-stopped
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+  discovery:
+    restart: unless-stopped
+    build:
+      context: .
+      args: { SERVICE: discovery }
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8761/actuator/health"]
+      start_period: 45s
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  user-service:
+    restart: unless-stopped
+    build:
+      context: .
+      args: { SERVICE: user-service }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in backend/.env}
+      EUREKA_URL: http://discovery:8761/eureka/
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      REDIS_HOST: redis
+      DATABASE_URL: jdbc:postgresql://postgres:5432/stagefront_user
+      DB_USER: stagefront
+      DB_PASSWORD: ${DB_PASSWORD}
+      DEMO_PAYMENTS: 'false'
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      EVENT_SERVICE_URL: http://event-service:8082
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      discovery: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8081/actuator/health"]
+      start_period: 45s
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  event-service:
+    restart: unless-stopped
+    build:
+      context: .
+      args: { SERVICE: event-service }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in backend/.env}
+      EUREKA_URL: http://discovery:8761/eureka/
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      REDIS_HOST: redis
+      DATABASE_URL: jdbc:postgresql://postgres:5432/stagefront_event
+      DB_USER: stagefront
+      DB_PASSWORD: ${DB_PASSWORD}
+      DEMO_PAYMENTS: 'false'
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      EVENT_SERVICE_URL: http://event-service:8082
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      discovery: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8082/actuator/health"]
+      start_period: 45s
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  booking-service:
+    restart: unless-stopped
+    build:
+      context: .
+      args: { SERVICE: booking-service }
+    environment:
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      ALLOW_LIVE_PAYMENTS: ${ALLOW_LIVE_PAYMENTS:-false}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in backend/.env}
+      EUREKA_URL: http://discovery:8761/eureka/
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      REDIS_HOST: redis
+      DATABASE_URL: jdbc:postgresql://postgres:5432/stagefront_booking
+      DB_USER: stagefront
+      DB_PASSWORD: ${DB_PASSWORD}
+      DEMO_PAYMENTS: 'false'
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      EVENT_SERVICE_URL: http://event-service:8082
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      discovery: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8083/actuator/health"]
+      start_period: 45s
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  gateway:
+    restart: unless-stopped
+    build:
+      context: .
+      args: { SERVICE: gateway }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in backend/.env}
+      EUREKA_URL: http://discovery:8761/eureka/
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      REDIS_HOST: redis
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      discovery: { condition: service_healthy }
+      user-service: { condition: service_healthy }
+      event-service: { condition: service_healthy }
+      booking-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8080/actuator/health"]
+      start_period: 45s
+      interval: 5s
+      timeout: 4s
+      retries: 24
+volumes:
+  postgres_data:

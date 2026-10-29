@@ -1,0 +1,491 @@
+{
+  "desktopRoot": "C:\\Users\\chara\\OneDrive\\Desktop\\StageFront-Events-UPI-Card\\StageFront-Events",
+  "files": [
+    {
+      "file": ".dockerignore",
+      "sha256": "014B3FBDD971056D5010A3BB48AA043376A4ECB36E865B01113A167DD715D9D7"
+    },
+    {
+      "file": ".env.example",
+      "sha256": "2372F9C89335075A597D7A356AD974D36306421FBA81E5A939AA62CDB0CFC07B"
+    },
+    {
+      "file": ".gitignore",
+      "sha256": "04E99A24BA510A3D4A9DA36DF255425380103C42892B40723CD91753C4C96984"
+    },
+    {
+      "file": "compose.yml",
+      "sha256": "7119B114BA05DD5DE4B8E9F4693BFE9FF55601E554AA837BDED97A43BE250BD8"
+    },
+    {
+      "file": "Dockerfile.web",
+      "sha256": "D3A549AFE4F1C2E9DE8F16C7BB235F484E5E7810841826DBB9954F4CFFE4C223"
+    },
+    {
+      "file": "index.html",
+      "sha256": "44A01295A352BBFEC8527E2BB8005F71D805D614F39BEE6A1A49149D09E94537"
+    },
+    {
+      "file": "integration-results.json",
+      "sha256": "F34BFA81F888E4639D23080CBBBBFDB0EB31E5171F99022C2A04199233357615"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "783C597CC9BACE431161BE45FD775B908707B8E86BDCD4590C76AC80FB5F7BF4"
+    },
+    {
+      "file": "package.json",
+      "sha256": "C0C3C608333A8384411D291E131B169B2B618945CD1B9EBB1B4492AAC2943A64"
+    },
+    {
+      "file": "PHASES.md",
+      "sha256": "E4D4F1C072B38C7C3CE91A52CB108A6A3A822ADAE77F5377AB53373A039C52C3"
+    },
+    {
+      "file": "README.md",
+      "sha256": "8042929EA66F302D0E64B803A3CD3441ECF9A15E76125B308E29D609E3D5403B"
+    },
+    {
+      "file": "Start-StageFront.ps1",
+      "sha256": "E605E9CAF7FDA11336FA693EE7A8CA441D8FA6706E494502F7694A55CB105C7A"
+    },
+    {
+      "file": "tsconfig.json",
+      "sha256": "C44F36374906BE9EE959564FA2BF3D12361B8E0ACC03EAF278D9E1CA14561EC6"
+    },
+    {
+      "file": "VERIFICATION.md",
+      "sha256": "E4D4F1C072B38C7C3CE91A52CB108A6A3A822ADAE77F5377AB53373A039C52C3"
+    },
+    {
+      "file": "Verify-StageFront.ps1",
+      "sha256": "38B2532FEB55E97E9DD64AA0B8CA025F22514E671BDCB6BC09941075474F9E16"
+    },
+    {
+      "file": "vite.config.ts",
+      "sha256": "53ABC31B30F039764F4E1E9D1336D033AFE4B2D60BEB2F55C5E461764FDEF365"
+    },
+    {
+      "file": "backend\\.dockerignore",
+      "sha256": "F9E32BB5A617A2C7B6CD88C04F848AD91BB81EE96D3307A33D7A956EF237F59F"
+    },
+    {
+      "file": "backend\\.env.example",
+      "sha256": "226FB2CC97F49BC3043059B0EBEE440F91DC2C4C666D3D21FDABAB4FDED17F8D"
+    },
+    {
+      "file": "backend\\.gitignore",
+      "sha256": "C5112AD5BE8461E313AA5AF81896022F6831699CEE6AE5A5F1F2D83D4CF50A7A"
+    },
+    {
+      "file": "backend\\compose.verify.web.yml",
+      "sha256": "26E1AE3467769EE79E3461E2686462D8518656BAEAAE721C5E4A54D62D2D6668"
+    },
+    {
+      "file": "backend\\compose.verify.yml",
+      "sha256": "3CED6AD2C1CAE81C5BB8780E4D706E677F7496FACD313486CCA650F1C9431615"
+    },
+    {
+      "file": "backend\\docker-compose.yml",
+      "sha256": "4BDE85650FFB89CAEC97BB5E65DD78D912E8616664F432585B55FEADF04DF23E"
+    },
+    {
+      "file": "backend\\Dockerfile",
+      "sha256": "5F4CACBA3EA9EE47C5D04BD7A9909BB121C1305F36A920BB2AE507290FCCFE23"
+    },
+    {
+      "file": "backend\\Dockerfile.runtime",
+      "sha256": "B3618441FA505E29D6E802F1E44CF8920C4485938F6E5CCF324814CEFE3AFBFB"
+    },
+    {
+      "file": "backend\\Dockerfile.runtime.dockerignore",
+      "sha256": "62F8CAC01AC66D8B5C7BE64B977ECCFE04BA0D2BA24A00E9E7F43C388FB4F0A9"
+    },
+    {
+      "file": "backend\\init-databases.sql",
+      "sha256": "54AE31119E29A423A4425D8BA8AD96768CEFC460544C0FC26E514EB7CCE7337B"
+    },
+    {
+      "file": "backend\\pom.xml",
+      "sha256": "D0DA0CFC7F2027F54112BE8F9089AD29D2BF2971C425E0EAFE755A65B0E3F5B1"
+    },
+    {
+      "file": "backend\\README.md",
+      "sha256": "6E168DA0ACDA27627144BEB2EBE06B04B6C03B03952379794472C8F75F30E3BF"
+    },
+    {
+      "file": "backend\\VERIFICATION.md",
+      "sha256": "218F53777ED0BC052B7B06A926FB97807DE1A3455702B663FB97319E826527AB"
+    },
+    {
+      "file": "backend\\booking-service\\pom.xml",
+      "sha256": "9A2148E1C9C098B41BF04E8A65EF76E8B656BE16372D47AA6A1A42019D1E9418"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\AvailabilityStream.java",
+      "sha256": "7DAD73965017D3D0B0DAE7932A1D16CCC98644D6932E531F5E6E49BDCCF52673"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\BookingApplication.java",
+      "sha256": "9C5B994E3AF13EB9F7AD70CAB6EEA5372271BCE1077D254E7B660D6D1636A9F4"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\BookingController.java",
+      "sha256": "D7D92DC0894C39467C6F4C56AC2130FB44FB46D1E41D9A0E7A1CCEC51B068488"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\BookingEngine.java",
+      "sha256": "4BF5E0B5DDDAA5AB21CAC2163BCFA11940BFAB29AE29CE13ADF97AFFD8FBFF5B"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\EventLookup.java",
+      "sha256": "EDA1BA4D1A8C1AEED26496C5C74B4C3199099565965B7D3238DA51C884696B73"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\PaymentController.java",
+      "sha256": "4AE2E79C6E3830F19BB1EADE62A24C89A36244D3E99C4CDF155563BA75FC86E1"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\PaymentService.java",
+      "sha256": "9B8D6B42AAE3A9BE25273614EDE9772D0C69A98006E4B733319767F8E1A01985"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\PaymentSignatures.java",
+      "sha256": "0E1D0C3C3E9424FAB961FE4C8D70FD6DECDEE9DC6575A71420BAD5443D141E06"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\RazorpayClient.java",
+      "sha256": "46EE1CAF8A5A83C9AD2A0754CD0EA587A06A58B2F957604266A547B1CEB021A2"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\java\\com\\stagefront\\bookingservice\\RedisLease.java",
+      "sha256": "A80F61C907BBA70463CFEF3F6C7E20E34A7CECEBDC65A32B9582736B93D09183"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\resources\\application.yml",
+      "sha256": "D1421AB9B9150C97645EB86B5A9A70103D3BC0D612F51A8C77AADF35A746CA6E"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\resources\\db\\migration\\V1__bookings.sql",
+      "sha256": "E13A3336C1C66F9B256F480F549062BB2BD5622313D452FEF7DBC48AC975269C"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\resources\\db\\migration\\V2__razorpay_payments.sql",
+      "sha256": "94C319E0A0B4BCCDC42EA505F2FF66F5D817BD2D1FB986A3A7EB9EB8174D5694"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\resources\\db\\migration\\V3__event_cancellation_lookup.sql",
+      "sha256": "3868E9BBA94E1D0974872E52A9E11676AF67289BFC99C80250E81020195385E5"
+    },
+    {
+      "file": "backend\\booking-service\\src\\main\\resources\\db\\migration\\V4__zone_pass_inventory.sql",
+      "sha256": "900D8E66E97ED21074DF1A32B096782B19E9FED9E1DA0ECD0C9F1BC9AE3567D3"
+    },
+    {
+      "file": "backend\\booking-service\\src\\test\\java\\com\\stagefront\\bookingservice\\BookingPostgresTest.java",
+      "sha256": "E87A412BC54CEA865D9A0E931CC55AC12BBDC64E0D324785F01A33414014A736"
+    },
+    {
+      "file": "backend\\booking-service\\src\\test\\java\\com\\stagefront\\bookingservice\\BookingValidationTest.java",
+      "sha256": "37FBCA75F58988D3819931558D1105A5B2CEC2C3B042D1FEDA5EF7E24D061E21"
+    },
+    {
+      "file": "backend\\booking-service\\src\\test\\java\\com\\stagefront\\bookingservice\\PaymentSignaturesTest.java",
+      "sha256": "523AE86F3C9372C048F8FDAAA0A35C871169DA2488A272FFFD320B9C205B2EC3"
+    },
+    {
+      "file": "backend\\booking-service\\src\\test\\resources\\docker-java.properties",
+      "sha256": "226F4B22B1048C3B988FCBB6F86029B2CC9E0B99A8FDDD0039ADB3EE28883735"
+    },
+    {
+      "file": "backend\\common\\pom.xml",
+      "sha256": "C68F37C61285024D92AA8E656CE88ED766E7DEC1776DE218AA9E1542A68C4F35"
+    },
+    {
+      "file": "backend\\common\\src\\main\\java\\com\\stagefront\\common\\ApiErrors.java",
+      "sha256": "B1E058F635C31333F916BE213A64338282770A19C361338F24DFDAF0BA5CD183"
+    },
+    {
+      "file": "backend\\common\\src\\main\\java\\com\\stagefront\\common\\SecurityConfig.java",
+      "sha256": "29EC96141A1414D1045891B37375CE2CF440E2C5ADED86A4A1B9F1483BE275B3"
+    },
+    {
+      "file": "backend\\discovery\\pom.xml",
+      "sha256": "A94740D4A70534A403F03DA9EBDA71B6C2323DAA317CC5716AF9364876166E48"
+    },
+    {
+      "file": "backend\\discovery\\src\\main\\java\\com\\stagefront\\discovery\\DiscoveryApplication.java",
+      "sha256": "D8DA3EA856B5B683370C297559395679FDDEF6342204BECAA390EB69B337B27D"
+    },
+    {
+      "file": "backend\\discovery\\src\\main\\resources\\application.yml",
+      "sha256": "1AF54F8B6EC6F24E3E62C4314677938631B9D4BF2FEFAECC09B38BB09A9B1DA6"
+    },
+    {
+      "file": "backend\\event-service\\pom.xml",
+      "sha256": "92BFEB90D342EBDD807BFFF65E35CBFABD4CF585C99BC61D40E39B94B571CFB1"
+    },
+    {
+      "file": "backend\\event-service\\src\\main\\java\\com\\stagefront\\eventservice\\AdmissionRules.java",
+      "sha256": "8D5327EAAC96A3CC4AF6714B83CCE78B9D80C3E64B767C9252AC1A6D33D37236"
+    },
+    {
+      "file": "backend\\event-service\\src\\main\\java\\com\\stagefront\\eventservice\\EventApplication.java",
+      "sha256": "9FD525008ABA1ABDD79C7869DF052ACA338CA8F8C42FCAA34AAC85B2689EFEA0"
+    },
+    {
+      "file": "backend\\event-service\\src\\main\\java\\com\\stagefront\\eventservice\\EventController.java",
+      "sha256": "4016F0477E02B6EECB6BEA19B8EA8766B6594BF4B1D6B35B0888C270E9E7F610"
+    },
+    {
+      "file": "backend\\event-service\\src\\main\\resources\\application.yml",
+      "sha256": "92988C2D9CB0DD9B1618EE8C81E5E50D542CD1B10F69328D529176DDC45B1C10"
+    },
+    {
+      "file": "backend\\event-service\\src\\main\\resources\\db\\migration\\V1__events.sql",
+      "sha256": "B9AE43614E895417C669B6C01F52B4324EE47AF514F0398CEDF842D1754D918D"
+    },
+    {
+      "file": "backend\\event-service\\src\\main\\resources\\db\\migration\\V2__venue_coordinates_and_andhra_events.sql",
+      "sha256": "D45C4C14CF8B6447FC08392651067414057AB791D6F2204FC265F8AC142F4361"
+    },
+    {
+      "file": "backend\\event-service\\src\\main\\resources\\db\\migration\\V3__sample_capacity_consistency.sql",
+      "sha256": "E74848AC458F680A01D9E7445AE89D5568CEAA212B3FE22C456C4E8083E9EE59"
+    },
+    {
+      "file": "backend\\event-service\\src\\main\\resources\\db\\migration\\V4__sample_event_payment_guard.sql",
+      "sha256": "82A0786958C29BF1CB1044C10A4318E11AB38B73D223D7868F170A00147F542F"
+    },
+    {
+      "file": "backend\\event-service\\src\\main\\resources\\db\\migration\\V5__zone_pass_events.sql",
+      "sha256": "D994E89D853197F6152C2330FBEAC1BDB80F5394B54325B2A7B4809CE9C04570"
+    },
+    {
+      "file": "backend\\event-service\\src\\test\\java\\com\\stagefront\\eventservice\\AdmissionRulesTest.java",
+      "sha256": "8D9F73E787E218DC5CDA115031125435C816378E6A5C76DE2DA7147B069C24A3"
+    },
+    {
+      "file": "backend\\gateway\\pom.xml",
+      "sha256": "B24C8FE995E7D21E08D0B9AFB7B87844224E8D4761E4FB80977ABD8E1BEC3B9E"
+    },
+    {
+      "file": "backend\\gateway\\src\\main\\java\\com\\stagefront\\gateway\\GatewayApplication.java",
+      "sha256": "2E97463A73C1EDB5E0FB1A9A4280A8B5B871BCDB8EAE2B16BADBD287F722C412"
+    },
+    {
+      "file": "backend\\gateway\\src\\main\\java\\com\\stagefront\\gateway\\GatewaySecurity.java",
+      "sha256": "5C5D7F9668ED6F79669767F33E92DC5CE7994EC34D896BB69AA23347D32D663A"
+    },
+    {
+      "file": "backend\\gateway\\src\\main\\java\\com\\stagefront\\gateway\\RateLimitConfig.java",
+      "sha256": "F7AA7EA0204C396BE995A5E9B37FF615ABBE1CFECA9FF259E09CABA3ABA56E84"
+    },
+    {
+      "file": "backend\\gateway\\src\\main\\java\\com\\stagefront\\gateway\\RequestMetadata.java",
+      "sha256": "0E4C419C724F8A2D09211FB4B5DFBFA57522C0BF9899BEF45462F2C57B1E8F38"
+    },
+    {
+      "file": "backend\\gateway\\src\\main\\resources\\application.yml",
+      "sha256": "9728C27FCDF1CFFA323E8F64917A6D2FCC089487B103A93C5413CBCE480DB6C8"
+    },
+    {
+      "file": "backend\\user-service\\pom.xml",
+      "sha256": "F9343E9A8A14E53AA35172AC327467BC4FFC47A089F15E350A2C26CDED2FE474"
+    },
+    {
+      "file": "backend\\user-service\\src\\main\\java\\com\\stagefront\\userservice\\DemoUsers.java",
+      "sha256": "C3C203EE1913909E9E9EE7B8CB9558DE96050405EE27511EB2E1348793904AA9"
+    },
+    {
+      "file": "backend\\user-service\\src\\main\\java\\com\\stagefront\\userservice\\UserApplication.java",
+      "sha256": "9CE3978FDE41493F71B01A0CDD467E9EABF44C11418231B8863F67C6372A8C02"
+    },
+    {
+      "file": "backend\\user-service\\src\\main\\java\\com\\stagefront\\userservice\\UserController.java",
+      "sha256": "C8867E07AD8444F9D55FCF6CB408086A622724C36CB0B4ACBB88FC7364F9F474"
+    },
+    {
+      "file": "backend\\user-service\\src\\main\\resources\\application.yml",
+      "sha256": "F458F7861B1DF77A2D0FD06D30059F55630BDA10EB4DB7D66517C3E836E980F4"
+    },
+    {
+      "file": "backend\\user-service\\src\\main\\resources\\db\\migration\\V1__users.sql",
+      "sha256": "EEB8C131F53E4A02BF85AA529D79021242BEC1078B5ABFC96E5C9F24B3ED095D"
+    },
+    {
+      "file": "infrastructure\\nginx.conf",
+      "sha256": "0459A8BAE35F7331D519D1F4F2679266D107CF043C93E795F0E30899C8F379E3"
+    },
+    {
+      "file": "public\\_redirects",
+      "sha256": "6036983E5FC00F0169C9E939B1816ED771EEE00E27F2FCC517B819041460B9EF"
+    },
+    {
+      "file": "scripts\\integration-check.mjs",
+      "sha256": "3356781DDFBD3A4CC8CED22F8DB8A19ACAEF352719322C21CF79FC66F62737A8"
+    },
+    {
+      "file": "scripts\\start-local.mjs",
+      "sha256": "66F5A1793C8D5BD45809297D075B48266030389BE1EBF9410FF01FA1EF85BFBF"
+    },
+    {
+      "file": "scripts\\stop-local.ps1",
+      "sha256": "8443EFD25F8B88726245A94E9359503A78760E7DE7148E99EC1FF54CCAA5F73B"
+    },
+    {
+      "file": "scripts\\verify-zones.mjs",
+      "sha256": "F1C4E0AFA41D42CF591316ADBB0D8DBA179B28D0E3E2FBC888E321E8368919D3"
+    },
+    {
+      "file": "src\\App.tsx",
+      "sha256": "345ACEEC18245C7E92F86F98E9C7A0D0EB2D7753C321B470E3791FA39B696ABE"
+    },
+    {
+      "file": "src\\main.tsx",
+      "sha256": "5EA4FDB7D35FAD213244A66E0B83F1B2A6FEE3B5C9EEB8035EF22B9B73ED39B0"
+    },
+    {
+      "file": "src\\styles.css",
+      "sha256": "2680E4E6CBF39004514AB193882BB46F3271928EFFB283D8A5BF3F18060E9867"
+    },
+    {
+      "file": "src\\vite-env.d.ts",
+      "sha256": "65996936FBB042915F7B74A200FCDDE7E410F32A669B1AB9597CFAA4B0FADDB5"
+    },
+    {
+      "file": "src\\components\\AuthScreen.tsx",
+      "sha256": "DD658920A40BF68444433591A4B9EBA7C436F5401669D3AAEB6A96CDF392DC35"
+    },
+    {
+      "file": "src\\components\\CreatorEventForm.tsx",
+      "sha256": "D1DEDB9300D87CA2BEE501D63CFAEB145EB4437F5769D08D3F1669E30A8C7FD2"
+    },
+    {
+      "file": "src\\components\\PaymentHistory.tsx",
+      "sha256": "4B5F705DBAA1D1DA727E09BC0E21EA01CF41891CC4620BBFF75F338E9D743DD1"
+    },
+    {
+      "file": "src\\components\\PaymentMethodSelector.test.tsx",
+      "sha256": "763F6AAB055FBDD219959CE7E3C00E79CE01586F21DE350E0EAAFBB125C8C6EA"
+    },
+    {
+      "file": "src\\components\\PaymentMethodSelector.tsx",
+      "sha256": "B1F3805316FBCBDC16F31A53D3DA7F49ACEF8CA119B48ED9F4FF020DADBD57D0"
+    },
+    {
+      "file": "src\\components\\UserManagement.tsx",
+      "sha256": "AD1139224C4240C83EF4760A0D3ED39E54EF313CE59A9CFECA57043E42885243"
+    },
+    {
+      "file": "src\\components\\VenueLocation.test.tsx",
+      "sha256": "0D93B5989745262F766BB809F1E5187CA0016A98FDB772666B0F13447B4D4519"
+    },
+    {
+      "file": "src\\components\\VenueLocation.tsx",
+      "sha256": "F9F24E37FA49448B91063FF5C4C40B43862C1947320DB2EE7851CA9077DFED7D"
+    },
+    {
+      "file": "src\\components\\VenueManagement.tsx",
+      "sha256": "E5E21EBA3E0F70F641108536B46EAA6370BAE19489EA141E94116327782F4AAA"
+    },
+    {
+      "file": "src\\components\\ZonePassSelector.test.tsx",
+      "sha256": "F8976DC6E41A987CBD319427F5D1C5A7BD634AAEB544843FA2FD0765BFAFD734"
+    },
+    {
+      "file": "src\\components\\ZonePassSelector.tsx",
+      "sha256": "F087A495C9B6E14A1A6C0FC6821960CACCA667992C91513A3AB3FC11F1D24EB6"
+    },
+    {
+      "file": "src\\lib\\admission.ts",
+      "sha256": "64B950354FB02C2C5C2553DC15CD726A139E802106B2603A8C9723E7E351A208"
+    },
+    {
+      "file": "src\\lib\\api.ts",
+      "sha256": "194C1EC26288654828D38AC76A3314F23CD47D27BAB0CAC1B011A8093D5BC764"
+    },
+    {
+      "file": "src\\lib\\demo-store.ts",
+      "sha256": "0C8C7E8CD3ECF9A2B32862DEBF70850F064E34273DF625F5DB339595B31850CC"
+    },
+    {
+      "file": "src\\lib\\live.test.ts",
+      "sha256": "7C7E03B32D896D68155CB5C913DE7F6E586E19602413949F2F299271ED9EA942"
+    },
+    {
+      "file": "src\\lib\\locations.test.ts",
+      "sha256": "690541AA614911D963618E4804E97F3AE913D0A5732429900940A2A1B903B9EA"
+    },
+    {
+      "file": "src\\lib\\locations.ts",
+      "sha256": "1497A30ABEF5CF9839B9D0CCEBF2D6B9E12F9933019D91C536393F67785C9138"
+    },
+    {
+      "file": "src\\lib\\payment-methods.test.ts",
+      "sha256": "4EDF116D09AF8C5455A75324081A973A5E168B9F32F4C3BE14979D6A407062B2"
+    },
+    {
+      "file": "src\\lib\\payment-methods.ts",
+      "sha256": "5732B883B83549E67622355398F6CCD66982B514DF55FCDEA42C72D9ED59C9DA"
+    },
+    {
+      "file": "src\\lib\\razorpay.test.ts",
+      "sha256": "305AC1B7D3822E13720CBC96C93F27A789944A2D0C918B7A558C0F540C3820A9"
+    },
+    {
+      "file": "src\\lib\\razorpay.ts",
+      "sha256": "7F2F5C719D094039965B4D54AAC5ACB6C9DBBAE15AA08DB0C3A81FEC7204119B"
+    },
+    {
+      "file": "src\\lib\\README.md",
+      "sha256": "04D1F5554469FDAE9A5C17919AEA6D82B2D31C20A76003146F628F549A15E88B"
+    },
+    {
+      "file": "src\\lib\\store.test.ts",
+      "sha256": "14B366E0AF945F2BB837AAA795A0BB5246AD489FD4B1E215CCEACF701C32A73F"
+    },
+    {
+      "file": "src\\lib\\store.ts",
+      "sha256": "C20604B64E1CA85F2FB2AFE92DE33EAA591BA93AA72ACB2A3F55A555CD1B0BD6"
+    },
+    {
+      "file": "src\\lib\\transport.ts",
+      "sha256": "D3E66E55A858BE0A6851F5A79FFD684063215B0F196C04903B3971164D13270A"
+    },
+    {
+      "file": "src\\lib\\zone-live.test.ts",
+      "sha256": "99B3A6DCB411F3ED45B34E04FA9EDD0B58F7461F35C40F7B81082FAFE9FF2D3E"
+    },
+    {
+      "file": "src\\lib\\zone-store.test.ts",
+      "sha256": "86A7C26CDEFDFE6BBCE046F6BF9DEB26AEB014E6E74017A4DF2E7CA3930D2CCC"
+    },
+    {
+      "file": "verification\\browser-zones.json",
+      "sha256": "30EDBABFFC1C2D8D0487A4F25614106C1B78495175B0A3B3BE4D7F7260DAE01C"
+    },
+    {
+      "file": "verification\\payment-method-files.json",
+      "sha256": "3672093D0BA400FAB9B75AF435E9B016025F113E71B23BC4EC0BE80252E65913"
+    },
+    {
+      "file": "verification\\runtime-zones.json",
+      "sha256": "9DB12F5C6D8D34228772019BFC96EC948A7350A48E3A47646F510B7ACBAA8F7E"
+    },
+    {
+      "file": "verification\\summary.json",
+      "sha256": "FAADA22922406994515CE3B22677430A799A090A5161B55236B56EACC97B02F4"
+    },
+    {
+      "file": "verification\\screenshots\\stagefront-zone-checkout-mobile.png",
+      "sha256": "EA0710FB5C55D8139E158F2CC82B089D4518E2A1A0FAD055DE1FA8CBEB3FEBDA"
+    },
+    {
+      "file": "verification\\screenshots\\stagefront-zone-passes-desktop.png",
+      "sha256": "962A55BCAF5600FB225F6D688E2C4EF137C87F4F68CB885401ACCEB3FC6F03F9"
+    }
+  ],
+  "credentialsExcluded": true,
+  "verifiedOn": "2026-10-28"
+}
