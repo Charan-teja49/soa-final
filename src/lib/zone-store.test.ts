@@ -47,3 +47,12 @@ describe('zone-pass demo inventory and reservation snapshots',()=>{
   expect(()=>saveEvent({...draft,venueCapacity:120,zones:[{...event.zones![0],name:'Custom circle',capacity:120}]})).not.toThrow();
  });
 });
+it('shares physical space across separately priced passes',async()=>{
+  setDemoUser('Admin','admin@example.test','ADMIN');
+  const source=events.find(item=>item.id==='colour-field')!;
+  const zones=source.zones!.slice(0,2).map(zone=>({...zone,capacity:3,sharedArea:'Floor',admissionType:'STANDING' as const}));
+  saveEvent({...source,id:'shared-floor',venueCapacity:3,zones});
+  await expect(createZoneHold('shared-floor',zones.map(zone=>({zoneId:zone.id,quantity:2})))).rejects.toThrow(/capacity/);
+  await createZoneHold('shared-floor',[{zoneId:zones[0].id,quantity:2}]);
+  expect(getZones('shared-floor').map(zone=>zone.available)).toEqual([1,1]);
+});

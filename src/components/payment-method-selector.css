@@ -1,0 +1,128 @@
+﻿.payment-method-picker .payment-provider-heading {
+  padding-bottom: .875rem;
+  margin-bottom: 1rem;
+}
+
+.payment-method-picker .payment-provider-heading > span:first-child {
+  gap: .5rem;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.payment-method-picker .payment-method-fieldset legend,
+.payment-method-picker .method-title,
+.payment-method-picker .payment-method-guidance b {
+  font-size: .9375rem;
+}
+
+.payment-method-picker .method-description,
+.payment-method-picker .payment-method-guidance p,
+.payment-method-picker .payment-unavailable {
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.payment-method-picker .payment-method-guidance small {
+  font-size: .8125rem;
+}
+
+.payment-method-picker .payment-method-choice:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.demo-payment-details {
+  min-width: 0;
+  margin: 1.125rem 0 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .625rem;
+  background: var(--surface-alt);
+}
+
+.demo-payment-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .625rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.demo-payment-toolbar h3 {
+  font-size: 1rem;
+}
+
+.demo-fill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  gap: .45rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.demo-fill-button:not(:disabled):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.demo-payment-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem .875rem;
+}
+
+.demo-payment-field {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: .375rem;
+}
+
+.demo-payment-field:not(.demo-field-expiry):not(.demo-field-cvv) {
+  grid-column: 1 / -1;
+}
+
+.demo-payment-field label {
+  font-size: .875rem;
+}
+
+.demo-payment-field input {
+  min-width: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.demo-payment-field small {
+  color: var(--muted);
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+
+.demo-payment-field input[aria-invalid="true"] {
+  border-color: #b64233;
+}
+
+.demo-payment-field .demo-payment-error {
+  color: #aa352a;
+}
+
+:root[data-theme="dark"] .demo-payment-field .demo-payment-error {
+  color: #ffa599;
+}
+
+.demo-payment-feedback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

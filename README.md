@@ -121,3 +121,5 @@ The fictional **Riverfront Sounds: Gold & Silver** sample is in Vijayawada. Use 
 Live runtime verification: with local fixture accounts enabled, run `node scripts/verify-zones.mjs` (default gateway8080; `TEST_API_BASE` can point to localhost3000/api or localhost5173/api). This creates explicitly named local fixtures, releases holds and cancels fixture events. It never submits a real payment. See PHASES.md and verification/runtime-zones.json for the executed checks.
 
 Latest checks (28 October 2026): 54 frontend tests, 35 backend tests, 19 live API checks and 17 recorded browser checks passed. All test holds were released and the browser-created fictional event was cancelled. Local database role credentials were repaired once without deleting data; routine startup never resets that role. Both npm run dev and the packaged website were run from the Desktop UPI/Card folder. Payment acceptance still requires merchant test keys and provider testing.
+
+For the browser-only demo, see [Demo setup](DEMO.md).

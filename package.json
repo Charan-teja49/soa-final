@@ -10,30 +10,32 @@
     "test": "vitest run",
     "dev:ui": "vite --host 127.0.0.1",
     "start": "node scripts/start-local.mjs web",
-    "stop": "powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/stop-local.ps1"
+    "stop": "powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/stop-local.ps1",
+    "dev:demo": "vite --mode demo --host 127.0.0.1 --port 5181",
+    "build:demo": "tsc -b && vite build --mode demo"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
-    "@tanstack/react-query": "^5.90.5",
     "@tailwindcss/vite": "^4.1.16",
-    "tailwindcss": "^4.1.16",
+    "@tanstack/react-query": "^5.90.5",
     "lucide-react": "^0.548.0",
+    "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.65.0",
     "react-router-dom": "^7.9.4",
-    "zod": "^4.1.12",
-    "qrcode": "^1.5.4"
+    "tailwindcss": "^4.1.16",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@types/node": "^24.9.1",
+    "@types/qrcode": "^1.5.5",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
-    "@types/qrcode": "^1.5.5",
     "@vitejs/plugin-react": "^5.0.4",
+    "jsdom": "^27.0.1",
     "typescript": "^5.9.3",
     "vite": "^7.1.12",
-    "vitest": "^5.0.5",
-    "jsdom": "^27.0.1"
+    "vitest": "^5.0.5"
   }
 }

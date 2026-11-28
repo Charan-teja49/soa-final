@@ -1,0 +1,22 @@
+.checkout .page-heading { margin-bottom: 24px; }
+.checkout-event > div { min-width: 0; }
+.checkout-event p { font-size: .875rem; line-height: 1.6; }
+.checkout-event p svg { flex-shrink: 0; }
+.checkout .form-grid label { font-size: .875rem; }
+.checkout .form-grid input { font-size: 1rem; min-height: 48px; }
+.checkout .form-section h2, .order-summary h2 { font-size: 1.125rem; }
+.checkout .summary-lines, .checkout .terms-checkbox { font-size: .875rem; }
+.checkout .safe-note { font-size: .8125rem; }
+.checkout .order-summary .button { font-size: .9375rem; min-height: 50px; }
+.checkout-terms { margin-top: 20px; font-size: .875rem; line-height: 1.7; }
+.checkout-terms summary { cursor: pointer; font-weight: 600; }
+.checkout-terms p { color: var(--muted); margin-top: 10px; }
+.checkout .order-summary > .text-button { font-size: .8125rem; line-height: 1.6; }
+.checkout .countdown { font-size: .9375rem; }
+@media (max-width: 600px) {
+  .checkout .booking-stepper { gap: 6px; font-size: .75rem; }
+  .checkout .booking-stepper > i { width: 10px; }
+  .checkout-event { align-items: flex-start; }
+  .checkout-event > img { width: 64px; height: 96px; }
+  .checkout-event h2 { font-size: 1rem; }
+}

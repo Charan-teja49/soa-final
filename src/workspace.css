@@ -1,0 +1,83 @@
+.home {padding-top:clamp(16px,3vw,40px)}
+.home .hero {border-radius:18px;background:#101b22;isolation:isolate}
+.home .hero-content h2 {font-size:clamp(2.4rem,5.6vw,5.25rem);line-height:1.02;letter-spacing:-.055em;max-width:16ch;text-wrap:balance}
+.home .hero-overlay {background:linear-gradient(90deg,rgba(7,18,24,.94),rgba(7,18,24,.65) 45%,rgba(7,18,24,.14))}
+.poster .poster-art {display:none}
+.event-card .poster {aspect-ratio:16/10;height:auto;border-radius:12px}
+.event-card .poster-movies {aspect-ratio:2/3}
+.site-header .brand-mark,footer .brand-mark {border-radius:10px}
+.subnav nav a.active {font-weight:750}
+.admin-sidebar {align-self:start;position:sticky;top:1rem}
+button:focus-visible,a:focus-visible {outline:3px solid #2792df;outline-offset:3px}
+@media(max-width:700px){.admin-sidebar{position:static}.home .hero-content h2{max-width:14ch}.home .hero {border-radius:12px}.subnav-inner nav{width:100%;justify-content:space-between}}
+.workspace-toggle{display:none}
+.screenings{margin:24px 0}.screening-times{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media(max-width:700px){
+.workspace-toggle{display:inline-flex;justify-self:start}
+.admin-layout .admin-sidebar{display:none}
+.admin-layout .admin-sidebar.expanded{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+}
+/* StageFront poster edition */
+:root,:root[data-theme=light]{
+  --bg:#faf5e8;--surface:#fffdf5;--surface-alt:#efe8d5;--ink:#142f2b;--muted:#50635b;--line:#c7cabc;
+  --accent:#006756;--accent-soft:#d5eee2;--green:#24704d;--shadow:0 12px 28px #233e311a;
+}
+:root[data-theme=dark]{
+  --bg:#092c2a;--surface:#103b36;--surface-alt:#18463e;--ink:#f7f3df;--muted:#b2c8bb;--line:#376057;
+  --accent:#a1ecbc;--accent-soft:#194e41;--green:#a1ecbc;--shadow:0 14px 32px #031a1940;
+}
+body{background:var(--bg);color:var(--ink)}
+.site-header{background:#103d35;color:#fff9e4;border:0}
+.site-header .header-inner{height:70px}
+.site-header .brand,.site-header .city-button,.site-header .icon-btn,.site-header .bookings-link{color:#fff9e4}
+.site-header .brand-mark,.brand-period{color:#ffcf63}
+.site-header .header-search{background:#204d43;border-color:#658178;color:#f5f2dc}
+.site-header .header-search input,.site-header .header-search input::placeholder{color:#eceddb}
+.site-header .button.dark,.button.primary,.button.primary:hover{background:#ffd367;color:#18392d}
+.site-header .button.dark:hover,.button.primary:hover{background:#f6bc44}
+.subnav{background:var(--surface);border-bottom:1px solid var(--line)}
+.subnav nav a.active{color:var(--accent);border-color:var(--accent)}
+.home .hero{display:grid;grid-template-columns:1fr 1.14fr;grid-template-rows:1fr auto;height:auto;min-height:400px;isolation:isolate;border-radius:4px 36px 4px 4px;background:#f8cb68;color:#14372d;box-shadow:0 5px 0 var(--ink)}
+.home .hero-img{grid-column:2;grid-row:1/3;width:100%;height:100%;position:absolute;inset:0;filter:none;object-fit:cover;object-position:center}
+.home .hero-overlay{display:none}
+.home .hero-content{position:static;grid-column:1;grid-row:1;padding:clamp(24px,4vw,60px);padding-bottom:18px;align-self:center;max-width:100%}
+.home .hero-tag{border:0;border-radius:0;padding:0;background:none;color:#264636;font-size:11px;text-transform:uppercase;letter-spacing:.14em}
+.home .hero-tag span{background:#224d3e}
+.home .hero-content h2,.catalogue .page-heading h1,.home .section-top h2,.detail-hero h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.055em}
+.home .hero-content h2{font-size:clamp(44px,5.2vw,84px);line-height:.99;margin:16px 0;color:#14372d}
+.home .hero-content p,.home .hero-content p span{color:#324d3d;font-size:14px}
+.home .hero-button{background:#103d35;color:white;border-radius:100px;padding-inline:22px}
+.home .hero-bottom{position:static;grid-column:1;grid-row:2;padding:0 clamp(24px,4vw,60px) 24px}
+.home .hero-pagination button,.home .hero-pagination button.active{background:#234938}
+.home .hero-pagination span{color:#284939}
+.home .hero-arrows button{border-color:#617851;color:#14372d;background:transparent}
+.home .experience-switch a{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:6px solid #e97c46;border-radius:4px 16px 4px 4px}
+.home .experience-switch a:nth-child(2){border-left-color:#44ad92}
+.event-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;transform-origin:center;transition:transform 220ms cubic-bezier(.2,.72,.24,1),box-shadow 220ms;min-width:0}
+.event-card .poster{border-radius:13px 13px 0 0}
+.event-card .event-meta{padding:16px}
+.event-card .poster img{transition:transform 350ms ease}
+@media(hover:hover) and (pointer:fine){
+.event-card:hover,.event-card:focus-within{z-index:2;transform:translateY(-5px) scale(1.045);box-shadow:var(--shadow)}
+.event-card:hover .poster img{transform:scale(1.06)}
+}
+.location-entry form{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin:18px 0}
+.location-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.location-suggestions button{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:var(--surface-alt);border-radius:24px}
+.city-button span{max-width:15ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+::selection{background:#ffcf63;color:#16392d}
+@media(max-width:700px){
+.site-header .header-inner{height:60px}
+.home .hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;min-height:0;border-top-right-radius:24px}
+.home .hero-img{position:static;grid-column:1;grid-row:1;height:clamp(160px,44vw,240px)}
+.home .hero-content{grid-column:1;grid-row:2;padding:22px 22px 12px}
+.home .hero-content h2{font-size:clamp(38px,9vw,54px);margin:9px 0}
+.home .hero-bottom{grid-row:3;padding:4px 22px 15px}
+.home .hero-content p{font-size:13px}
+.event-card .event-meta{padding:10px}
+.location-entry form{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+.event-card,.event-card .poster img{transition:none}
+.event-card:hover,.event-card:focus-within,.event-card:hover .poster img{transform:none}
+}

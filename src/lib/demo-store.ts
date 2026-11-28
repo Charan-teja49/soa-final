@@ -1,3 +1,8 @@
+import {eventStart} from './event-lifecycle';
+import {isMovie,normalizeExperience,concertShowcaseZones,defaultMoviePricing} from './experience';
+import {eventBookable} from './event-lifecycle';
+import {validateDemoPayment, type DemoPaymentDetails} from './demo-payment';
+import type {PaymentMethod} from './payment-methods';
 import { DEFAULT_CITIES, validateVenue } from './locations';
 import { useSyncExternalStore } from 'react';
 import {validateEventAdmission} from './admission';
@@ -6,7 +11,7 @@ import {validateEventAdmission} from './admission';
 export const DEMO_MODE = true;
 export type AdmissionMode = 'RESERVED_SEATING' | 'ZONE_PASSES';
 export type AdmissionType = 'FIRST_COME_SEATED' | 'STANDING';
-export type ZoneDefinition = { id: string; name: string; price: number; capacity: number; admissionType: AdmissionType };
+export type ZoneDefinition = { sharedArea?: string; description?: string; id: string; name: string; price: number; capacity: number; admissionType: AdmissionType };
 export type ZoneAvailability = ZoneDefinition & { available: number; held: number; sold: number };
 export type ZoneSelection = { zoneId: string; quantity: number };
 export type ZoneBookingItem = { zoneId: string; zoneName: string; admissionType: AdmissionType; quantity: number; unitPrice: number; total: number };
@@ -16,17 +21,18 @@ export type EventRecord = {
   language: string; age: string; price: number; image: string; accent: string;
   status: 'ON_SALE' | 'SOLD_OUT' | 'CANCELLED' | 'DRAFT'; description: string;
   admissionMode?: AdmissionMode; zones?: ZoneDefinition[]; venueCapacity?: number;
+  moviePricing?: {Classic:number;Prime:number;Recliner:number}; screen?:string;
 };
 export type User = { id: string; name: string; email: string; role: 'CUSTOMER' | 'EVENT_MANAGER' | 'ADMIN' };
 export type Seat = {
-  id: string; row: string; number: number; tier: 'VIP' | 'Premium' | 'Standard'; price: number;
+  id: string; row: string; number: number; tier: 'Classic' | 'Prime' | 'Recliner' | 'VIP' | 'Premium' | 'Standard'; price: number;
   status: 'available' | 'sold' | 'held' | 'mine'; accessible: boolean;
 };
 export type Hold = { id: string; eventId: string; seatIds: string[]; expiresAt: number; userId: string; admissionMode?: AdmissionMode; zoneItems?: ZoneBookingItem[]; subtotal?: number; fee?: number; tax?: number; total?: number };
 export type Booking = {
   id: string; eventId: string; seatIds: string[]; createdAt: number; total: number;
   status: 'CONFIRMED' | 'CANCELLED'; userId: string; ticketCode: string;
-  paymentStatus?: string; refundStatus?: string; holdId?: string; contactName?: string; contactEmail?: string;
+  paymentMethod?: PaymentMethod; paymentStatus?: string; refundStatus?: string; refundAmount?: number; refundPolicyVersion?: 1; holdId?: string; contactName?: string; contactEmail?: string;
   admissionMode?: AdmissionMode; zoneItems?: ZoneBookingItem[]; subtotal?: number; fee?: number; tax?: number;
 };
 
@@ -49,6 +55,16 @@ export const seedEvents: EventRecord[] = [
 
 ];
 
+// Clearly fictional catalogue examples. Fixed dates remain historical rather than moving forward silently.
+for (const city of ['Vijayawada','Guntur']) {
+  for (const [index,category] of ['Music','Comedy','Sports','Theatre','Festivals','Workshops'].entries()) {
+    const template=seedEvents.find(event=>event.category===category)!;
+    seedEvents.push({...template,id:`regional-${city.toLowerCase()}-${category.toLowerCase()}`,title:`${city} ${category === 'Music' ? 'Riverlight Live' : category === 'Comedy' ? 'Laugh Lounge' : category === 'Sports' ? 'Community Sports Night' : category === 'Theatre' ? 'Stories on Stage' : category === 'Festivals' ? 'Culture Weekend' : 'Creative Studio'}`,city,venue:`${city} Sample ${category === 'Sports' ? 'Arena' : 'Community Hall'}`,address:`${city}, Andhra Pradesh (illustrative venue)`,date:`2026-12-${String(15+index).padStart(2,'0')}`,status:'ON_SALE',price:399+index*200,description:`Fictional ${category.toLowerCase()} experience created for the StageFront demo in ${city}. Practice booking and explore the venue tools. This listing does not represent a real event.`});
+  }
+  const template=seedEvents.find(event=>event.city===city)!;
+  seedEvents.push({...template,id:`finished-${city.toLowerCase()}`,title:`${city} Monsoon Memories`,date:'2026-09-20',status:'ON_SALE',description:'A finished fictional community evening. Browse its event details and venue; ticket sales are closed.'});
+}
+
 // A fictional zone-pass example; reserved-seat events keep their existing layout.
 Object.assign(seedEvents.find(event => event.id === 'colour-field')!, {
   admissionMode: 'ZONE_PASSES', venueCapacity: 96,
@@ -57,7 +73,29 @@ Object.assign(seedEvents.find(event => event.id === 'colour-field')!, {
     {id: 'e6f31c72-888c-4331-a7a1-4972a1084d86', name: 'Silver', price: 999, capacity: 56, admissionType: 'STANDING'},
   ],
 });
-type State = { version: 1; events: EventRecord[]; user: User | null; saved: string[]; holds: Hold[]; bookings: Booking[] };
+seedEvents.push({
+  ...seedEvents.find(event=>event.id==='krishna-sessions')!,
+  id:'riverfront-passes',title:'Vijayawada Riverfront Live — Gold & Silver',
+  subtitle:'One evening. Choose your zone.',date:'2026-12-27',price:999,
+  admissionMode:'ZONE_PASSES',venueCapacity:96,
+  zones:[
+    {id:'demo-riverfront-gold',name:'Gold',price:1499,capacity:40,admissionType:'FIRST_COME_SEATED'},
+    {id:'demo-riverfront-silver',name:'Silver',price:999,capacity:56,admissionType:'STANDING'},
+  ],
+  description:'A fictional Vijayawada concert for practicing zone-pass bookings. Gold has first-come seating; Silver is standing. No seat number is assigned. This demo listing does not grant real admission.',
+});
+// Original fictional screenings. Movie reservations are the only numbered-seat workflow.
+seedEvents.push(
+ {...seedEvents.find(e=>e.id==='paper-moon')!,id:'movie-paper-moon',title:'Paper Moon — The Film',subtitle:'A fictional cinematic journey',category:'Movies',city:'Vijayawada',venue:'StageFront Demo Cinemas',address:'MG Road, Vijayawada (illustrative cinema)',date:'2026-11-14',time:'6:00 PM',duration:'2 hours',admissionMode:'RESERVED_SEATING',venueCapacity:96,screen:'Screen 1 · 2D',moviePricing:{Classic:180,Prime:250,Recliner:400},description:'An original fictional film screening for the StageFront demo. Choose your exact row and seat in the cinema. This is not a real movie release.'},
+ {...seedEvents.find(e=>e.id==='sunset-sessions')!,id:'movie-river-of-stars',title:'River of Stars',subtitle:'Some journeys begin in the dark',category:'Movies',city:'Guntur',venue:'StageFront Demo Multiplex',address:'Brodipet, Guntur (illustrative cinema)',date:'2026-11-21',time:'7:30 PM',duration:'2.5 hours',admissionMode:'RESERVED_SEATING',venueCapacity:96,screen:'Screen 2 · 2D',moviePricing:{Classic:150,Prime:220,Recliner:350},description:'A fictional film about friendship and a journey across the night sky. Select numbered cinema seats and complete a demo booking.'}
+);
+for(const event of seedEvents){
+ if(['afterglow','riverfront-passes'].includes(event.id))event.zones=concertShowcaseZones(event.id);
+ Object.assign(event,normalizeExperience(event));
+}
+
+export type DemoVenue = {id:string;name:string;city:string;address:string;capacity:number;latitude?:number;longitude?:number};
+type State = { admissionRevision?:number; admissionNotice?:string; catalogueRevision?:number; programmeWeekend?:string; places?: DemoVenue[]; version: 1; events: EventRecord[]; user: User | null; saved: string[]; holds: Hold[]; bookings: Booking[] };
 const KEY = 'stagefront-demo-v1';
 export const HOLD_DURATION_MS = 10 * 60 * 1000;
 export const MAX_SEATS = 6;
@@ -66,12 +104,51 @@ let revision = 0;
 let channel: BroadcastChannel | undefined;
 let storageWritable = true;
 const makeId = (prefix: string) => `${prefix}-${typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
-const fresh = (): State => ({ version: 1, events: seedEvents.map(e => ({ ...e, zones: e.zones?.map(zone => ({...zone})) })), user: null, saved: [], holds: [], bookings: [] });
+// Give repeat performances their own inventory and dates, including on older installations.
+// Original listings remain available to tickets and the Finished archive.
+function addWeekendProgramme(data: State): State {
+  const weekend = new Date(Date.now() + 330 * 60_000); // Indian local calendar date
+  weekend.setUTCDate(weekend.getUTCDate() + ((6 - weekend.getUTCDay() + 7) % 7 || 7));
+  const saturday = weekend.toISOString().slice(0, 10);
+  if (data.programmeWeekend === saturday) return data;
+  weekend.setUTCDate(weekend.getUTCDate() + 1);
+  const sunday = weekend.toISOString().slice(0, 10);
+  for (const [templateId, date] of [
+    ['afterglow', saturday], ['movie-paper-moon', saturday],
+    ['clay-club', sunday], ['movie-river-of-stars', sunday],
+  ]) {
+    const template = seedEvents.find(event => event.id === templateId)!;
+    const id = `${templateId}-${date}`;
+    if (date <= template.date || data.events.some(event => event.id === id)) continue;
+    data.events.push({
+      ...template, id, date,
+      zones: template.zones?.map(zone => ({ ...zone, id: `${id}-${zone.id}` })),
+    });
+  }
+  data.programmeWeekend = saturday;
+  return data;
+}
+const fresh = (): State => addWeekendProgramme({ admissionRevision:1, catalogueRevision:4, version: 1, events: seedEvents.map(e => ({ ...e, zones: e.zones?.map(zone => ({...zone})) })), user: null, saved: [], holds: [], bookings: [] });
 function readState(): State {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
     const value = raw ? JSON.parse(raw) : null;
-    if (value?.version === 1 && Array.isArray(value.events) && Array.isArray(value.holds) && Array.isArray(value.bookings) && Array.isArray(value.saved)) { value.events = value.events.map((event: EventRecord) => ({ ...event, image: event.image.replace('photo-1565193298357-c5b55ae69e3c', 'photo-1493106641515-6b5631de4bb9') })); return value; }
+    if (value?.version === 1 && Array.isArray(value.events) && Array.isArray(value.holds) && Array.isArray(value.bookings) && Array.isArray(value.saved)) {
+      if(value.catalogueRevision!==4){
+        value.events=[...value.events,...seedEvents.filter(seed=>!value.events.some((event:EventRecord)=>event.id===seed.id))];
+        value.catalogueRevision=4;
+      }
+      if(value.admissionRevision!==1){
+        const converted=new Set(value.events.filter((event:EventRecord)=>!isMovie(event)&&event.admissionMode!=='ZONE_PASSES').map((event:EventRecord)=>event.id));
+        value.events=value.events.map((event:EventRecord)=>normalizeExperience(!event.zones?.length&&["afterglow","riverfront-passes"].includes(event.id)?{...event,zones:concertShowcaseZones(event.id)}:event));
+        const previousHolds=value.holds.length;
+        value.holds=value.holds.filter((hold:Hold)=>!converted.has(hold.eventId)||hold.admissionMode==='ZONE_PASSES');
+        if(previousHolds!==value.holds.length)value.admissionNotice='Live events now use zone passes. Your unfinished numbered-seat hold was released; please choose a zone again. Confirmed bookings have been preserved.';
+        value.admissionRevision=1;
+      }
+      value.events=value.events.map((event:EventRecord)=>({...event,image:event.image.replace('photo-1565193298357-c5b55ae69e3c','photo-1493106641515-6b5631de4bb9')}));
+      return addWeekendProgramme(value);
+    }
   } catch { /* In private/blocked storage this demo remains usable in memory. */ }
   return fresh();
 }
@@ -141,15 +218,16 @@ export function toggleSaved(eventId: string): boolean {
 const seedSold = new Set(['A4', 'A5', 'A10', 'B9', 'B10', 'C3', 'C4', 'D8', 'E5', 'E6', 'F2', 'G10']);
 function makeSeats(eventId: string): Seat[] {
   const event = state.events.find(event => event.id === eventId);
-  if (!event || event.admissionMode === 'ZONE_PASSES') return [];
+  if (!event || !isMovie(event)) return [];
   const activeHolds = state.holds.filter(hold => hold.eventId === eventId && hold.expiresAt > Date.now());
   const soldSeats = new Set(state.bookings.filter(booking => booking.eventId === eventId && booking.status === 'CONFIRMED').flatMap(booking => booking.seatIds));
-  return 'ABCDEFGH'.split('').flatMap((row, rowIndex) => Array.from({ length: 12 }, (_, index): Seat => {
+  const capacity=Math.min(312,event.venueCapacity || 96);
+  return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0,Math.ceil(capacity/12)).split('').flatMap((row, rowIndex) => Array.from({ length: Math.min(12,capacity-rowIndex*12) }, (_, index): Seat => {
     const id = `${row}${index + 1}`;
-    const tier = rowIndex < 2 ? 'VIP' : rowIndex < 5 ? 'Premium' : 'Standard';
+    const tier = rowIndex < 2 ? 'Classic' : rowIndex < 6 ? 'Prime' : 'Recliner';
     const hold = activeHolds.find(hold => hold.seatIds.includes(id));
     return {
-      id, row, number: index + 1, tier, price: Math.round(event.price * (tier === 'VIP' ? 1.8 : tier === 'Premium' ? 1.35 : 1)),
+      id, row, number: index + 1, tier, price: (event.moviePricing || defaultMoviePricing)[tier],
       accessible: row === 'H' && [1, 2, 11, 12].includes(index + 1),
       status: event.status === 'SOLD_OUT' || seedSold.has(id) || soldSeats.has(id) ? 'sold' : hold ? (hold.userId === state.user?.id ? 'mine' : 'held') : 'available',
     };
@@ -167,8 +245,8 @@ export function createHold(eventId: string, seatIds: string[]): Promise<Hold> {
   return atomic(() => {
     if (!state.user) throw new Error('Open a demo session before reserving seats.');
     const event = state.events.find(event => event.id === eventId);
-    if (!event || event.status !== 'ON_SALE') throw new Error('Tickets are not available for this event.');
-    if (event.admissionMode === 'ZONE_PASSES') throw new Error('Choose pass quantities for this event instead of assigned seats.');
+    if (!event || !eventBookable(event)) throw new Error('Tickets are not available for this event.');
+    if (!isMovie(event)) throw new Error('Choose pass quantities for this event instead of assigned seats.');
     const unique = [...new Set(seatIds)];
     if (!unique.length || unique.length !== seatIds.length || unique.length > MAX_SEATS) throw new Error(`Choose between 1 and ${MAX_SEATS} different seats.`);
     const seats = makeSeats(eventId);
@@ -185,17 +263,24 @@ export function createHold(eventId: string, seatIds: string[]): Promise<Hold> {
 export function getZones(eventId: string): ZoneAvailability[] {
   const event = state.events.find(item => item.id === eventId);
   if (!event || event.admissionMode !== 'ZONE_PASSES') return [];
-  return (event.zones || []).map(zone => {
+  let legacy=state.bookings.filter(item=>item.eventId===eventId&&item.status==='CONFIRMED'&&!item.zoneItems?.length).reduce((sum,item)=>sum+item.seatIds.length,0);
+  const rows = (event.zones || []).map(zone => {
+    const legacyInZone=Math.min(legacy,zone.capacity);legacy-=legacyInZone;
     const sold = state.bookings.filter(item => item.eventId === eventId && item.status === 'CONFIRMED').flatMap(item => item.zoneItems || []).filter(item => item.zoneId === zone.id).reduce((sum, item) => sum + item.quantity, 0);
     const held = state.holds.filter(item => item.eventId === eventId && item.expiresAt > Date.now()).flatMap(item => item.zoneItems || []).filter(item => item.zoneId === zone.id).reduce((sum, item) => sum + item.quantity, 0);
-    return {...zone, sold, held, available: event.status === 'ON_SALE' ? Math.max(0, zone.capacity - sold - held) : 0};
+    return {...zone, sold:sold+legacyInZone, held, available: eventBookable(event) ? Math.max(0, zone.capacity - sold - legacyInZone - held) : 0};
+  });
+  return rows.map(row=>{
+    if(!row.sharedArea)return row;
+    const used=rows.filter(other=>other.sharedArea===row.sharedArea).reduce((sum,other)=>sum+other.sold+other.held,0);
+    return {...row,available:eventBookable(event)?Math.max(0,row.capacity-used):0};
   });
 }
 export function createZoneHold(eventId: string, items: ZoneSelection[]): Promise<Hold> {
   return atomic(() => {
     if (!state.user) throw new Error('Open a demo session before reserving passes.');
     const event = state.events.find(item => item.id === eventId);
-    if (!event || event.admissionMode !== 'ZONE_PASSES' || event.status !== 'ON_SALE') throw new Error('Passes are not available for this event.');
+    if (!event || event.admissionMode !== 'ZONE_PASSES' || !eventBookable(event)) throw new Error('Passes are not available for this event.');
     validateEventAdmission(event);
     const total = items.reduce((sum, item) => sum + item.quantity, 0);
     if (!items.length || total < 1 || total > MAX_SEATS || items.some(item => !Number.isInteger(item.quantity) || item.quantity < 1) || new Set(items.map(item => item.zoneId)).size !== items.length) throw new Error(`Choose between 1 and ${MAX_SEATS} passes across different zones.`);
@@ -203,10 +288,17 @@ export function createZoneHold(eventId: string, items: ZoneSelection[]): Promise
     const availability = getZones(eventId);
     const zoneItems = items.map(item => {
       const zone = availability.find(zone => zone.id === item.zoneId);
-      const owned = existing?.zoneItems?.find(zone => zone.zoneId === item.zoneId)?.quantity || 0;
+      const owned = existing?.zoneItems?.filter(old => old.zoneId === item.zoneId || (zone?.sharedArea && availability.some(other=>other.id===old.zoneId && other.sharedArea===zone.sharedArea))).reduce((sum,old)=>sum+old.quantity,0) || 0;
       if (!zone || item.quantity > zone.available + owned) throw new Error(`${zone?.name || 'This zone'} no longer has that many passes. Please refresh and choose again.`);
       return {zoneId:zone.id,zoneName:zone.name,admissionType:zone.admissionType,quantity:item.quantity,unitPrice:zone.price,total:zone.price*item.quantity};
     });
+    for(const area of new Set(availability.map(zone=>zone.sharedArea).filter(Boolean))){
+      const group=availability.filter(zone=>zone.sharedArea===area);
+      const ids=new Set(group.map(zone=>zone.id));
+      const owned=existing?.zoneItems?.filter(item=>ids.has(item.zoneId)).reduce((sum,item)=>sum+item.quantity,0)??0;
+      const requested=zoneItems.filter(item=>ids.has(item.zoneId)).reduce((sum,item)=>sum+item.quantity,0);
+      if(requested>group[0].available+owned)throw new Error(`${area} has insufficient remaining capacity.`);
+    }
     if (existing?.zoneItems?.length === zoneItems.length && zoneItems.every(item => existing.zoneItems?.some(previous => previous.zoneId === item.zoneId && previous.quantity === item.quantity))) return existing;
     const price = calculatePrice(zoneItems.reduce((sum,item)=>sum+item.total,0));
     const hold: Hold = {id:makeId('hold'),eventId,seatIds:[],userId:state.user.id,expiresAt:Date.now()+HOLD_DURATION_MS,admissionMode:'ZONE_PASSES',zoneItems,subtotal:price.subtotal,fee:price.fees,tax:price.taxes,total:price.total};
@@ -221,7 +313,7 @@ export function releaseHold(id: string) {
 export const getBookings = () => state.bookings.filter(booking => booking.userId === state.user?.id).sort((a, b) => b.createdAt - a.createdAt);
 export const getAllBookings = () => state.user?.role === 'ADMIN' || state.user?.role === 'EVENT_MANAGER' ? [...state.bookings].sort((a, b) => b.createdAt - a.createdAt) : [];
 export const getBooking = (id: string) => getBookings().find(booking => booking.id === id);
-export function confirmHold(id: string, contact?: { name?: string; email?: string }): Promise<Booking> {
+export function confirmHold(id: string, contact?: { name?: string; email?: string; method?: PaymentMethod }): Promise<Booking> {
   return atomic(() => {
     if (!state.user) throw new Error('Your demo session has ended. Please open a new session.');
     const previous = state.bookings.find(booking => booking.holdId === id && booking.userId === state.user?.id);
@@ -229,7 +321,7 @@ export function confirmHold(id: string, contact?: { name?: string; email?: strin
     const hold = state.holds.find(hold => hold.id === id && hold.userId === state.user!.id);
     if (!hold || hold.expiresAt <= Date.now()) throw new Error('Your hold has expired. Please select your seats again.');
     const event = state.events.find(event => event.id === hold.eventId);
-    if (!event || event.status !== 'ON_SALE') throw new Error('This event is no longer accepting bookings.');
+    if (!event || !eventBookable(event)) throw new Error('This event is no longer accepting bookings.');
     const seats = makeSeats(hold.eventId).filter(seat => hold.seatIds.includes(seat.id));
     if (hold.admissionMode !== 'ZONE_PASSES' && (seats.length !== hold.seatIds.length || seats.some(seat => seat.status !== 'mine'))) throw new Error('Your seats could not be confirmed. Please refresh the seat map.');
     if (hold.admissionMode === 'ZONE_PASSES' && !hold.zoneItems?.length) throw new Error('Your pass hold is invalid. Please select your passes again.');
@@ -237,33 +329,36 @@ export function confirmHold(id: string, contact?: { name?: string; email?: strin
     const booking: Booking = {
       id: `SF-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
       holdId: id, eventId: hold.eventId, seatIds: [...hold.seatIds], createdAt: Date.now(), total: price.total,
-      status: 'CONFIRMED', userId: state.user.id, ticketCode: makeId('sft'),
+      refundPolicyVersion:1, paymentStatus:'DEMO_SUCCESS', paymentMethod:contact?.method || 'upi', status: 'CONFIRMED', userId: state.user.id, ticketCode: makeId('sft'),
       contactName: contact?.name?.trim() || state.user.name, contactEmail: contact?.email?.trim() || state.user.email,
       admissionMode: hold.admissionMode || 'RESERVED_SEATING', zoneItems: hold.zoneItems?.map(item => ({...item})), subtotal:price.subtotal,fee:price.fees,tax:price.taxes,
     };
     state.bookings.push(booking); state.holds = state.holds.filter(item => item.id !== id); persist(); return booking;
   });
 }
+export const refundTerms = 'Ticket price refunded: 100% at least 48 hours before the start, 75% at least 24 hours before, 50% at least 4 hours before, and 0% after that. Fees and taxes are excluded.';
+export function demoRefund(booking: Booking, event: EventRecord, now = Date.now()) {
+  const hours = (eventStart(event) - now) / 3600000;
+  const percent = hours >= 48 ? 100 : hours >= 24 ? 75 : hours >= 4 ? 50 : 0;
+  const base = booking.subtotal ?? Math.max(0, booking.total - (booking.fee ?? 0) - (booking.tax ?? 0));
+  return {percent, amount: Math.round(base * percent) / 100};
+}
 export function canCancelBooking(booking: Booking): boolean {
-  const event = state.events.find(event => event.id === booking.eventId);
-  if (booking.status !== 'CONFIRMED' || !event) return false;
-  const match = event.time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  let eventTime = '00:00';
-  if (match) {
-    const hour = Number(match[1]) % 12 + (match[3].toUpperCase() === 'PM' ? 12 : 0);
-    eventTime = `${String(hour).padStart(2, '0')}:${match[2]}`;
-  }
-  return new Date(`${event.date.slice(0, 10)}T${eventTime}:00+05:30`).getTime() - Date.now() > 24 * 60 * 60 * 1000;
+  const event = state.events.find(item => item.id === booking.eventId);
+  return booking.status === 'CONFIRMED' && !!event && eventStart(event) > Date.now();
 }
 export function cancelBooking(id: string) {
   refreshFromStorage();
   const booking = state.bookings.find(booking => booking.id === id && booking.userId === state.user?.id);
   if (!booking) throw new Error('Booking not found.');
   if (booking.status === 'CANCELLED') return booking;
-  if (!canCancelBooking(booking)) throw new Error('Cancellation is available until 24 hours before the event starts.');
+  if (!canCancelBooking(booking)) throw new Error('The performance has already started.');
+  const event = state.events.find(item => item.id === booking.eventId)!;
+  booking.refundAmount = demoRefund(booking, event).amount;
+  booking.refundStatus = booking.refundAmount ? 'DEMO_REFUNDED' : 'NO_REFUND';
   booking.status = 'CANCELLED'; persist(); return booking;
 }
-export const getCities = () => [...new Set([...DEFAULT_CITIES, ...state.events.map(event => event.city.trim())])].sort((a,b)=>a.localeCompare(b));
+export const getCities = () => [...new Set([...DEFAULT_CITIES, ...getVenues().map(place=>place.city.trim()), ...state.events.map(event => event.city.trim())])].sort((a,b)=>a.localeCompare(b));
 export function saveEvent(record: EventRecord) {
   validateVenue(record);
   refreshFromStorage();
@@ -271,8 +366,11 @@ export function saveEvent(record: EventRecord) {
   if (!record.title.trim() || !record.venue.trim() || !record.city.trim() || !record.date || !Number.isFinite(record.price) || record.price < 0) throw new Error('Enter the required event details and a valid price.');
   const index = state.events.findIndex(event => event.id === record.id);
   const existing = index >= 0 ? state.events[index] : undefined;
-  if (existing && existing.status !== 'DRAFT' && ((existing.admissionMode || 'RESERVED_SEATING') !== (record.admissionMode || 'RESERVED_SEATING') || JSON.stringify(existing.zones || []) !== JSON.stringify(record.zones || []) || (existing.venueCapacity || 96) !== (record.venueCapacity || 96))) throw new Error('Published admission modes, zones and capacities cannot be changed.');
+  if (existing && existing.status !== 'DRAFT' && ((existing.admissionMode || 'RESERVED_SEATING') !== (record.admissionMode || 'RESERVED_SEATING') || JSON.stringify(existing.zones || []) !== JSON.stringify(record.zones || []) || existing.category!==record.category || JSON.stringify(existing.moviePricing)!==JSON.stringify(record.moviePricing) || (existing.venueCapacity || 96) !== (record.venueCapacity || 96))) throw new Error('Published admission modes, zones and capacities cannot be changed.');
   validateEventAdmission(record);
+  record={...record,price:isMovie(record)?Math.min(...Object.values(record.moviePricing || defaultMoviePricing)):Math.min(...record.zones!.map(zone=>zone.price))};
+  if(record.admissionMode!=='ZONE_PASSES'&&record.venueCapacity&&(!Number.isInteger(record.venueCapacity)||record.venueCapacity<1||record.venueCapacity>312))throw new Error('Numbered demo layouts support 1-312 seats. Use zone passes for larger venues.');
+  if(record.status==='ON_SALE'&&!eventBookable(record))throw new Error('Choose a future event date and time before publishing.');
   if (index >= 0) state.events[index] = { ...record };
   else state.events.push({ ...record });
   persist(); return record;
@@ -287,3 +385,26 @@ export function deleteEvent(eventId: string) {
   persist();
 }
 export function resetDemo() { state = fresh(); persist(); }
+
+export function getVenues(): DemoVenue[] {
+  return Array.from(new Map([
+    ...state.events.map(event => ({id:event.venueId || event.id,name:event.venue,city:event.city,address:event.address,capacity:event.venueCapacity || 96,latitude:event.latitude,longitude:event.longitude})),
+    ...(state.places || [])
+  ].map(place=>[`${place.city.toLowerCase()}|${place.name.toLowerCase()}`,place])).values());
+}
+export function saveVenue(input: Omit<DemoVenue,'id'>): DemoVenue {
+  refreshFromStorage();
+  if (!['ADMIN','EVENT_MANAGER'].includes(state.user?.role || '')) throw new Error('Open a management demo session to add places.');
+  const place={...input,name:input.name.trim(),city:input.city.trim(),address:input.address.trim(),id:makeId('venue')};
+  validateVenue({...place,venue:place.name});
+  if (!Number.isInteger(place.capacity) || place.capacity<1 || place.capacity>50000) throw new Error('Capacity must be between 1 and 50,000.');
+  if (getVenues().some(v=>v.city.toLowerCase()===place.city.toLowerCase() && v.name.toLowerCase()===place.name.toLowerCase())) throw new Error('This place already exists in this city.');
+  state.places=[...(state.places || []),place];persist();return place;
+}
+export async function confirmDemoPayment(id: string, contact: {name: string; email: string}, method: PaymentMethod, details: DemoPaymentDetails | string) {
+  validateDemoPayment(method, details);
+  return confirmHold(id, {name: contact.name, email: contact.email, method});
+}
+
+export const getAdmissionNotice=()=>state.admissionNotice || '';
+export function dismissAdmissionNotice(){state.admissionNotice='';persist()}

@@ -29,7 +29,9 @@ export const getHold=(eventId?:string)=>DEMO_MODE?demo.getHold(eventId):holds.fi
 export const getHoldById=(id:string)=>DEMO_MODE?demo.getHoldById(id):holds.find(h=>h.id===id&&h.expiresAt>Date.now());
 export const getBookings=()=>DEMO_MODE?demo.getBookings():[...bookings];
 export const getAllBookings=()=>DEMO_MODE?demo.getAllBookings():[...allBookings];
-export const getVenues=()=>[...venues];
+export const getVenues=()=>DEMO_MODE?demo.getVenues():[...venues];
+export async function saveVenue(input:Omit<demo.DemoVenue,'id'>){if(DEMO_MODE)return demo.saveVenue(input);const result=await apiRequest('/venues',{method:'POST',body:JSON.stringify(input)});await refreshCatalogue();return result}
+export async function confirmDemoPayment(...args:Parameters<typeof demo.confirmDemoPayment>){if(!DEMO_MODE)throw new Error('Simulated payment is only available in demo mode.');return demo.confirmDemoPayment(...args)}
 export const getAvailabilityStatus=(id:string)=>connections.get(id)||{state:DEMO_MODE?'Demo updates':'Connecting',updatedAt:0};
 export const calculatePrice=demo.calculatePrice;
 export function canCancelBooking(booking:Booking){const e=events.find(e=>e.id===booking.eventId);if(DEMO_MODE)return demo.canCancelBooking(booking);return booking.status==='CONFIRMED'&&!!e&&eventInstant(e).getTime()-Date.now()>86400000}
@@ -76,3 +78,6 @@ export async function saveEvent(record:EventRecord){
 }
 
 export function watchAccount(){if(DEMO_MODE)return()=>{};let busy=false,lastCatalogue=0;const timer=setInterval(async()=>{if(busy||!user||document.visibilityState!=='visible')return;busy=true;try{await accountData();if(Date.now()-lastCatalogue>60000){await refreshCatalogue();lastCatalogue=Date.now()}syncError=''}catch{syncError='Live updates interrupted; retrying'}finally{busy=false;emit()}},15000);return()=>clearInterval(timer)}
+
+export const getAdmissionNotice=()=>DEMO_MODE?demo.getAdmissionNotice():'';
+export const dismissAdmissionNotice=()=>{if(DEMO_MODE)demo.dismissAdmissionNotice()};
