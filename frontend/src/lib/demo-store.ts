@@ -16,7 +16,7 @@ export type ZoneAvailability = ZoneDefinition & { available: number; held: numbe
 export type ZoneSelection = { zoneId: string; quantity: number };
 export type ZoneBookingItem = { zoneId: string; zoneName: string; admissionType: AdmissionType; quantity: number; unitPrice: number; total: number };
 export type EventRecord = {
-  id: string; title: string; subtitle?: string; category: string; city: string;
+  id: string; title: string; subtitle?: string; category: string; city: string; createdAt?: number;
   venue: string; address: string; latitude?: number; longitude?: number; venueId?: string; date: string; time: string; duration: string;
   language: string; age: string; price: number; image: string; accent: string;
   status: 'ON_SALE' | 'SOLD_OUT' | 'CANCELLED' | 'DRAFT'; description: string;
@@ -123,7 +123,7 @@ function addWeekendProgramme(data: State): State {
   const weekend = new Date(Date.now() + 330 * 60_000); // Indian local calendar date
   weekend.setUTCDate(weekend.getUTCDate() + ((6 - weekend.getUTCDay() + 7) % 7 || 7));
   const saturday = weekend.toISOString().slice(0, 10);
-
+  
   weekend.setUTCDate(weekend.getUTCDate() + 1);
   const sunday = weekend.toISOString().slice(0, 10);
   for (const [templateId, date] of [
@@ -404,7 +404,7 @@ export function saveEvent(record: EventRecord) {
   const existing = index >= 0 ? state.events[index] : undefined;
   if (existing && existing.status !== 'DRAFT' && ((existing.admissionMode || 'RESERVED_SEATING') !== (record.admissionMode || 'RESERVED_SEATING') || JSON.stringify(existing.zones || []) !== JSON.stringify(record.zones || []) || existing.category!==record.category || JSON.stringify(existing.moviePricing)!==JSON.stringify(record.moviePricing) || (existing.venueCapacity || 96) !== (record.venueCapacity || 96))) throw new Error('Published admission modes, zones and capacities cannot be changed.');
   validateEventAdmission(record);
-  record={...record,price:isMovie(record)?Math.min(...Object.values(record.moviePricing || defaultMoviePricing)):Math.min(...record.zones!.map(zone=>zone.price))};
+  record={...record,createdAt:existing?.createdAt ?? Number(record.id.match(/^event-(\d+)$/)?.[1] || Date.now()),price:isMovie(record)?Math.min(...Object.values(record.moviePricing || defaultMoviePricing)):Math.min(...record.zones!.map(zone=>zone.price))};
   if(record.admissionMode!=='ZONE_PASSES'&&record.venueCapacity&&(!Number.isInteger(record.venueCapacity)||record.venueCapacity<1||record.venueCapacity>312))throw new Error('Numbered demo layouts support 1-312 seats. Use zone passes for larger venues.');
   if(record.status==='ON_SALE'&&!eventBookable(record))throw new Error('Choose a future event date and time before publishing.');
   if (index >= 0) state.events[index] = { ...record };

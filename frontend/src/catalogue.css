@@ -144,6 +144,8 @@
 }
 
 .finished-heading { margin-top: 3rem; }
+.home .event-grid { align-items: start; }
+.nearby-events-note { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
 .showtime-switcher { margin: 0 0 24px; }
 .showtime-switcher h2 { font-size: 1rem; margin-bottom: 10px; }
 .showtime-switcher > div { display: flex; gap: 10px; overflow-x: auto; padding: 3px 2px 8px; }

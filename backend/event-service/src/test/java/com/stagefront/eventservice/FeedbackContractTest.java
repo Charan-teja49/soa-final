@@ -29,3 +29,4 @@ class FeedbackContractTest {
             .andExpect(status().isNoContent());
     }
 }
+

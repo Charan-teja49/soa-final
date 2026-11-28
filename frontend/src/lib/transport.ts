@@ -12,6 +12,6 @@ export async function restoreSession(){
 export async function apiRequest<T>(path:string,options:RequestInit={},retry=true):Promise<T>{
  let response=await request(path,options);
  if(response.status===401&&retry&&!path.startsWith('/auth/')){const user=await restoreSession();if(user)response=await request(path,options);else window.dispatchEvent(new Event('stagefront-session-expired'));}
- const text=await response.text();let body:any;try{body=text?JSON.parse(text):undefined}catch{body={message:text}}
+ const text=await response.text();let body:any;try{body=text?JSON.parse(text):undefined}catch{body={message:response.status>=500?'The backend service is unavailable. Check that the StageFront services are running.':text}}
  if(!response.ok)throw new ApiError(response.status,body?.message||body?.detail||`Request failed (${response.status})`);return body as T;
 }

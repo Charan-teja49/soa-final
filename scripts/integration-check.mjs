@@ -10,6 +10,17 @@ try{
  const config=await call('/payments/config');assert.equal(config.enabled,false);pass('Missing Razorpay keys safely disable payment');
  const password='Local-Test-Only-2026!';const email=`phase-${Date.now()}@example.test`;
  const customer=await call('/auth/register',{method:'POST',body:{name:'Phase Test Customer',email,password}});assert.equal(customer.user.role,'CUSTOMER');pass('Registration returns customer role and signed access token');
+ for (const category of ['Music','Movies','Comedy','Sports','Festivals','Workshops','Theatre']) {
+   assert(new Set(catalogue.filter(event=>event.category===category).map(event=>event.title)).size >= 2, category);
+ }
+ const matching=await call('/events?category=Movies&city=Guntur&minPrice=180&maxPrice=180');
+ assert(matching.length && matching.every(event=>event.city==='Guntur' && event.category==='Movies' && event.price===180));
+ await call('/events?minPrice=200&maxPrice=100',{status:400});
+ const review={rating:4,comment:'Clear city filters'};
+ await call('/feedback',{method:'PUT',body:review,status:401});
+ await call('/feedback',{method:'PUT',body:{...review,rating:6},token:customer.accessToken,status:400});
+ await call('/feedback',{method:'PUT',body:review,token:customer.accessToken,status:204});
+ pass('Catalogue coverage, inclusive price range and authenticated feedback');
  const adminPassword=process.env.TEST_ADMIN_PASSWORD||'StageFront-Test-Only-2026!';
  const admin=await call('/auth/login',{method:'POST',body:{email:'admin@stagefront.local',password:adminPassword}});
  await call('/venues',{method:'POST',body:{name:'Forbidden',city:'Tenali',address:'Road',capacity:96},token:customer.accessToken,status:403});pass('Customer cannot create venues');

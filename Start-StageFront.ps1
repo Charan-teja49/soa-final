@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
-$projectName='stagefront-events'
+$projectName='stagefront-organized'
 $dockerCommand=Get-Command docker -ErrorAction SilentlyContinue
 $dockerExe=if($dockerCommand){$dockerCommand.Source}else{$null}
 if(!$dockerExe){
@@ -57,7 +57,7 @@ if(!(Test-Path -LiteralPath $configPath)){
   $existingVolume=& $dockerExe volume ls -q --filter "label=com.docker.compose.project=$projectName" --filter 'label=com.docker.compose.volume=postgres_data'
   if($existingVolume -and !$persistedPassword){throw 'An existing StageFront database volume was found without recoverable configuration. Restore its original backend/.env before starting. Do not delete the volume or generate replacement credentials.'}
   $dbSecret=if($persistedPassword){$persistedPassword}else{New-LocalSecret 24}
-  $initial=@(('DB_PASSWORD='+$dbSecret),('JWT_SECRET='+(New-LocalSecret 48)),'DEMO_PASSWORD=','FRONTEND_ORIGIN=http://localhost:3000','RAZORPAY_KEY_ID=','RAZORPAY_KEY_SECRET=','RAZORPAY_WEBHOOK_SECRET=','ALLOW_LIVE_PAYMENTS=false')
+  $initial=@(('DB_PASSWORD='+$dbSecret),('JWT_SECRET='+(New-LocalSecret 48)),'DEMO_PASSWORD=','FRONTEND_ORIGIN=http://localhost:3001','RAZORPAY_KEY_ID=','RAZORPAY_KEY_SECRET=','RAZORPAY_WEBHOOK_SECRET=','ALLOW_LIVE_PAYMENTS=false')
   [IO.File]::WriteAllLines($configPath,$initial,(New-Object Text.UTF8Encoding($false)))
   Write-Host 'Created backend/.env for local use. Keep this file with the database and out of Git/ZIP files.'
 }
@@ -126,7 +126,7 @@ Write-Host "Starting StageFront ($Mode). The first build can take several minute
 if($LASTEXITCODE -ne 0){Show-StartupDiagnostics;throw 'StageFront did not start. See the service details above.'}
 Write-Host 'Checking all services, authentication routing, catalogue and booking availability...'
 $deadline=[DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
-$baseUrl=if($Mode -eq 'Web'){'http://localhost:3000'}else{'http://localhost:8080'}
+$baseUrl=if($Mode -eq 'Web'){'http://localhost:3001'}else{'http://localhost:18081'}
 $required=@('postgres','redis','discovery','user-service','event-service','booking-service','gateway');if($Mode -eq 'Web'){$required+='web'}
 $ready=$false
 do{
@@ -151,7 +151,7 @@ do{
 }while([DateTime]::UtcNow -lt $deadline)
 if(!$ready){Show-StartupDiagnostics;throw "StageFront was not fully ready after $TimeoutSeconds seconds. No demo fallback was enabled. Correct the service error and retry."}
 Write-Host "StageFront backend connected: $baseUrl"
-if($Mode -eq 'Web'){Write-Host 'Open http://localhost:3000'}else{Write-Host 'Backend is ready. The development website can now start at http://localhost:5173.'}
+if($Mode -eq 'Web'){Write-Host 'Open http://localhost:3001'}else{Write-Host 'Backend is ready. The development website can now start at http://localhost:5173.'}
 if($payment.enabled){Write-Host ("Razorpay "+$payment.mode+" mode is configured. Payment capture is verified by the server before tickets are issued.")}
 else{Write-Host 'UPI/card payment submission is disabled until valid Razorpay server-side credentials are configured.'}
 Write-Host 'Services stay running when the terminal closes. Use npm run stop to stop this project without deleting its data.'

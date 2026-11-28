@@ -7,13 +7,14 @@ This version defaults to real Spring services. It no longer silently uses browse
 Install/start Docker Desktop. Open a terminal in this folder. For the development website with live backend, run:
 
 ```powershell
+cd frontend
 npm ci
 npm run dev
 ```
 
 `npm run dev` starts the PostgreSQL, Redis, Eureka, User, Event, Booking, and Gateway containers first. It waits for all service health checks and routed authentication, catalogue, availability, and payment-configuration responses before starting Vite at **http://127.0.0.1:5173**. If a service fails, the command stops with service state and redacted error details. It does not silently switch to demo data. Keep Docker Desktop running.
 
-For the packaged website at **http://localhost:3000**, run either command:
+For the packaged website at **http://localhost:3001**, run either command:
 
 ```powershell
 npm start
@@ -27,7 +28,7 @@ or:
 
 The first build downloads Node/Maven/Java/nginx images and dependencies and can take several minutes. Readiness waits up to four minutes after the containers start. `-TimeoutSeconds 600` extends that wait if necessary; `-SkipBuild` reuses existing images when source has not changed.
 
-The stable Compose project name is **stagefront-events**, regardless of which extracted folder is used. The script preserves `backend/.env` and the PostgreSQL volume. When a new extraction lacks configuration, it reuses the existing project's original local configuration when available. It verifies the configured database password over the Docker network on every restart. If needed, it reuses a different saved credential only after that credential passes real network authentication. It never prints credentials, changes the database password or deletes data during normal startup. Other configured secrets are preserved. If verification fails, startup stops and asks for the original configuration rather than resetting anything. Do not delete `backend/.env` between restarts. Razorpay is disabled until configured.
+The stable Compose project name is **stagefront-organized**, regardless of which extracted folder is used. The script preserves `backend/.env` and the PostgreSQL volume. When a new extraction lacks configuration, it reuses the existing project's original local configuration when available. It verifies the configured database password over the Docker network on every restart. If needed, it reuses a different saved credential only after that credential passes real network authentication. It never prints credentials, changes the database password or deletes data during normal startup. Other configured secrets are preserved. If verification fails, startup stops and asks for the original configuration rather than resetting anything. Do not delete `backend/.env` between restarts. Razorpay is disabled until configured.
 
 To create development-only customer, manager and admin accounts explicitly:
 
@@ -82,7 +83,7 @@ For live sales, finish Razorpay activation, validate test payments/refunds and c
 
 ## Development and tests
 
-Frontend: Node 22.12+ (or supported newer Node), `npm ci`, then `npm run dev`. This command starts/checks the complete backend before Vite. `npm run dev:ui` starts only Vite for advanced development when the backend is already running. Vite uses a fixed port 5173 and proxies `/api` to the gateway at localhost:8080. It reports a port collision instead of silently moving to a different origin. Use `VITE_DATA_MODE=demo` only for an isolated visual demonstration; live is the default.
+Frontend: Node 22.12+ (or supported newer Node), `npm ci`, then `npm run dev`. This command starts/checks the complete backend before Vite. `npm run dev:ui` starts only Vite for advanced development when the backend is already running. Vite uses a fixed port 5173 and proxies `/api` to the gateway at localhost:18081. It reports a port collision instead of silently moving to a different origin. Use `VITE_DATA_MODE=demo` only for an isolated visual demonstration; live is the default.
 
 Backend: Java 21+, Maven and a running Docker engine. Testcontainers uses a scoped Docker API setting for current Docker Desktop. Run:
 
@@ -127,3 +128,7 @@ For the browser-only demo, see [Demo setup](DEMO.md).
 ## Project folders
 
 The React application is in `frontend/` and the Spring services are in `backend/`. From `frontend/`, run `npm run dev:demo` for the standalone demo, or `npm run dev` with Docker Desktop running for the live backend. The root `compose.yml` builds the services and frontend.
+
+## Separate local database
+
+This project uses its own Docker Compose project, PostgreSQL volume, and credentials. The PostgreSQL server is exposed to pgAdmin on 127.0.0.1 port 55433 with username stagefront. Use the DB_PASSWORD value from backend/.env. The event-service database is stagefront_event. Start Docker Desktop, then run the project startup script to create the databases and apply the schema.
