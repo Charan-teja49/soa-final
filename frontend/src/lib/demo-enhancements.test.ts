@@ -56,6 +56,23 @@ describe('demo payment lifecycle',()=>{
  it('does not confirm an expired hold',async()=>{const hold=await createHold('movie-paper-moon',['A1']);vi.advanceTimersByTime(601000);await expect(confirmDemoPayment(hold.id,{name:'Guest',email:'guest@example.test'},'upi','guest@upi')).rejects.toThrow('expired')});
 });
 describe('places and event discovery',()=>{
+ it('keeps show inventories independent across differently sized screens', async () => {
+   const shows = events.filter(event => event.title === 'Paper Moon — The Film' && ['First show', 'Second show', 'Premiere'].includes(event.subtitle || ''));
+   expect(shows).toHaveLength(3);
+   expect(shows.map(show => getSeats(show.id).length)).toEqual([48, 120, 192]);
+   const hold = await createHold(shows[0].id, ['A1']);
+   await confirmDemoPayment(hold.id, {name:'Guest', email:'guest@example.test'}, 'upi', 'guest@upi');
+   expect(getSeats(shows[0].id).find(seat => seat.id === 'A1')?.status).toBe('sold');
+   expect(getSeats(shows[1].id).find(seat => seat.id === 'A1')?.status).toBe('available');
+ });
+ it('offers four additional movies with separate screenings and formats', () => {
+   for (const title of ['Ocean Dreams', 'Monsoon Letters', 'Skyward', 'The Golden Hour']) {
+     const shows = events.filter(event => event.title === title && eventBookable(event) && ['First show','Second show','Premiere'].includes(event.subtitle || ''));
+     expect(shows).toHaveLength(3);
+     expect(new Set(shows.map(show => show.id)).size).toBe(3);
+     expect(shows[0].movieFormat).toMatch(/^[23]D$/);
+   }
+ });
  it('allows a creator to add any city and use the saved venue',()=>{setDemoUser('Manager','manager@example.test','EVENT_MANAGER');const venue=saveVenue({name:'Canal Studio',city:'Tenali',address:'Sample Road, Tenali',capacity:96,latitude:16.24,longitude:80.64});expect(getCities()).toContain('Tenali');expect(getVenues().find(v=>v.id===venue.id)?.capacity).toBe(96);saveEvent({...events[0],id:'tenali-test',title:'Tenali Sample Evening',city:venue.city,venue:venue.name,venueId:venue.id,address:venue.address,status:'ON_SALE'});expect(events.find(e=>e.id==='tenali-test')?.venueId).toBe(venue.id)});
  it('rejects unauthorized places, invalid pins, invalid capacity and duplicates',()=>{expect(()=>saveVenue({name:'Hall',city:'Tenali',address:'Sample',capacity:96})).toThrow('management');setDemoUser('Admin','admin@example.test','ADMIN');expect(()=>saveVenue({name:'Hall',city:'Tenali',address:'Sample',capacity:0})).toThrow('Capacity');expect(()=>saveVenue({name:'Hall',city:'Tenali',address:'Sample',capacity:96,latitude:100,longitude:80})).toThrow('latitude');saveVenue({name:'Hall',city:'Tenali',address:'Sample',capacity:96});expect(()=>saveVenue({name:'hall',city:'tenali',address:'Sample',capacity:96})).toThrow('already exists')});
  it('includes every sample category in both requested cities',()=>{for(const city of ['Vijayawada','Guntur'])for(const category of ['Music','Comedy','Sports','Theatre','Festivals','Workshops'])expect(events.some(e=>e.city===city&&e.category===category&&eventBookable(e))).toBe(true)});
@@ -63,4 +80,13 @@ describe('places and event discovery',()=>{
  it('closes booking at the start and labels finished after the duration',()=>{const event={...events[0],date:'2026-10-30',time:'7:00 PM',duration:'90 minutes'};expect(eventBookable(event,Date.parse('2026-10-30T13:30:00Z'))).toBe(false);expect(eventFinished(event,Date.parse('2026-10-30T14:00:00Z'))).toBe(false);expect(eventFinished(event,Date.parse('2026-10-30T15:00:00Z'))).toBe(true)});
  it('honors small numbered venue capacities and rejects oversized numbered layouts',()=>{setDemoUser('Manager','manager@example.test','EVENT_MANAGER');const event={...events.find(e=>e.id==='movie-paper-moon')!,id:'small-venue',venueCapacity:18};saveEvent(event);expect(getSeats(event.id)).toHaveLength(18);expect(()=>saveEvent({...event,id:'too-large',venueCapacity:500})).toThrow('zone passes')});
  it('adds the upgraded catalogue without losing older bookings or custom events',async()=>{const hold=await createHold('movie-paper-moon',['A1']);const booking=await confirmDemoPayment(hold.id,{name:'Guest',email:'guest@example.test'},'upi','guest@upi');const old=JSON.parse(localStorage.getItem('stagefront-demo-v1')!);delete old.catalogueRevision;old.events=[old.events.find((event:any)=>event.id==='movie-paper-moon'),{...events[0],id:'existing-custom',title:'Existing custom event'}];localStorage.setItem('stagefront-demo-v1',JSON.stringify(old));vi.resetModules();const upgraded=await import('./demo-store');expect(upgraded.events.some(event=>event.id==='riverfront-passes')).toBe(true);expect(upgraded.events.some(event=>event.id==='existing-custom')).toBe(true);expect(upgraded.getBookings().find(item=>item.id===booking.id)).toBeDefined()});
+});
+
+it('offers two distinct bookable titles in every category after the original season', () => {
+  vi.setSystemTime(new Date('2028-11-28T10:00:00Z'));
+  resetDemo();
+  for (const category of ['Movies','Music','Comedy','Sports','Theatre','Festivals','Workshops']) {
+    const upcoming = events.filter(event => event.category === category && eventBookable(event));
+    expect(new Set(upcoming.map(event => event.title)).size, category).toBeGreaterThanOrEqual(2);
+  }
 });

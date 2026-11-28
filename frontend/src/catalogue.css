@@ -121,3 +121,36 @@
   .catalogue .listing-grid { grid-template-columns: minmax(0,1fr); }
   .catalogue .listing-grid .poster { aspect-ratio: 3 / 2; }
 }
+
+.event-card {
+  position: relative;
+  border-radius: 12px;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .event-card:hover {
+    z-index: 2;
+    transform: translateY(-3px) scale(1.035);
+    box-shadow: 0 10px 24px rgba(43, 26, 71, .2);
+  }
+}
+.event-card:focus-within {
+  outline: 2px solid #8054bc;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-card, .event-card .poster img { transition: none; }
+  .event-card:hover, .event-card:hover .poster img { transform: none; }
+}
+
+.finished-heading { margin-top: 3rem; }
+.showtime-switcher { margin: 0 0 24px; }
+.showtime-switcher h2 { font-size: 1rem; margin-bottom: 10px; }
+.showtime-switcher > div { display: flex; gap: 10px; overflow-x: auto; padding: 3px 2px 8px; }
+.showtime-option { display: flex; flex-direction: column; gap: 3px; min-width: 150px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; }
+.showtime-option.active { border-color: #8054bc; box-shadow: 0 0 0 1px #8054bc; }
+.showtime-option small { color: var(--muted); }
+.celebration { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1000; }
+.celebration i { position: absolute; top: -20px; width: 9px; height: 16px; border-radius: 2px; animation: confetti-fall 2.7s ease-in forwards; }
+@keyframes confetti-fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(740deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .celebration { display: none; } }

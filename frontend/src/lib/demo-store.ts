@@ -21,7 +21,7 @@ export type EventRecord = {
   language: string; age: string; price: number; image: string; accent: string;
   status: 'ON_SALE' | 'SOLD_OUT' | 'CANCELLED' | 'DRAFT'; description: string;
   admissionMode?: AdmissionMode; zones?: ZoneDefinition[]; venueCapacity?: number;
-  moviePricing?: {Classic:number;Prime:number;Recliner:number}; screen?:string;
+  moviePricing?: {Classic:number;Prime:number;Recliner:number}; screen?:string; movieFormat?: '2D'|'3D'; popularity?: number;
 };
 export type User = { id: string; name: string; email: string; role: 'CUSTOMER' | 'EVENT_MANAGER' | 'ADMIN' };
 export type Seat = {
@@ -89,7 +89,20 @@ seedEvents.push(
  {...seedEvents.find(e=>e.id==='paper-moon')!,id:'movie-paper-moon',title:'Paper Moon — The Film',subtitle:'A fictional cinematic journey',category:'Movies',city:'Vijayawada',venue:'StageFront Demo Cinemas',address:'MG Road, Vijayawada (illustrative cinema)',date:'2026-11-14',time:'6:00 PM',duration:'2 hours',admissionMode:'RESERVED_SEATING',venueCapacity:96,screen:'Screen 1 · 2D',moviePricing:{Classic:180,Prime:250,Recliner:400},description:'An original fictional film screening for the StageFront demo. Choose your exact row and seat in the cinema. This is not a real movie release.'},
  {...seedEvents.find(e=>e.id==='sunset-sessions')!,id:'movie-river-of-stars',title:'River of Stars',subtitle:'Some journeys begin in the dark',category:'Movies',city:'Guntur',venue:'StageFront Demo Multiplex',address:'Brodipet, Guntur (illustrative cinema)',date:'2026-11-21',time:'7:30 PM',duration:'2.5 hours',admissionMode:'RESERVED_SEATING',venueCapacity:96,screen:'Screen 2 · 2D',moviePricing:{Classic:150,Prime:220,Recliner:350},description:'A fictional film about friendship and a journey across the night sky. Select numbered cinema seats and complete a demo booking.'}
 );
+seedEvents.push(
+  {...seedEvents.find(event => event.id === 'afterglow')!, id: 'finished-demo-music', title: 'Summer Soundscape', date: '2026-08-15', description: 'A fictional past outdoor music event.'},
+  {...seedEvents.find(event => event.id === 'laugh-lines')!, id: 'finished-demo-comedy', title: 'The Last Laugh', date: '2026-09-12', description: 'A fictional past comedy performance.'},
+);
+const movieTemplate = seedEvents.find(event => event.id === 'movie-paper-moon')!;
+seedEvents.push(
+  {...movieTemplate, id:'movie-ocean-dreams', title:'Ocean Dreams', language:'English', movieFormat:'3D', popularity:98, description:'A fictional ocean adventure through a luminous underwater world.'},
+  {...movieTemplate, id:'movie-monsoon-letters', title:'Monsoon Letters', language:'Hindi', movieFormat:'2D', popularity:82, description:'A fictional drama about a long-awaited letter and a monsoon journey.'},
+  {...movieTemplate, id:'movie-skyward', title:'Skyward', language:'Telugu', movieFormat:'3D', popularity:93, description:'A fictional adventure high above the clouds.'},
+  {...movieTemplate, id:'movie-golden-hour', title:'The Golden Hour', language:'Tamil', movieFormat:'2D', popularity:76, description:'A fictional story of friendship and a journey at sunset.'},
+);
+const previousArtwork = new Map(seedEvents.map(event => [event.id, event.image]));
 for(const event of seedEvents){
+ event.image = `/events/${event.id}.jpg`;
  if(['afterglow','riverfront-passes'].includes(event.id))event.zones=concertShowcaseZones(event.id);
  Object.assign(event,normalizeExperience(event));
 }
@@ -110,33 +123,52 @@ function addWeekendProgramme(data: State): State {
   const weekend = new Date(Date.now() + 330 * 60_000); // Indian local calendar date
   weekend.setUTCDate(weekend.getUTCDate() + ((6 - weekend.getUTCDay() + 7) % 7 || 7));
   const saturday = weekend.toISOString().slice(0, 10);
-  if (data.programmeWeekend === saturday) return data;
+
   weekend.setUTCDate(weekend.getUTCDate() + 1);
   const sunday = weekend.toISOString().slice(0, 10);
   for (const [templateId, date] of [
     ['afterglow', saturday], ['movie-paper-moon', saturday],
+    ['laugh-lines', saturday], ['weekend-roast', sunday],
+    ['court-side', saturday], ['regional-guntur-sports', sunday],
+    ['paper-moon', saturday], ['guntur-arts', sunday],
+    ['colour-field', saturday], ['winter-stories', sunday],
+    ['midnight-echoes', sunday], ['frame-by-frame', saturday],
     ['clay-club', sunday], ['movie-river-of-stars', sunday],
   ]) {
     const template = seedEvents.find(event => event.id === templateId)!;
     const id = `${templateId}-${date}`;
-    if (date <= template.date || data.events.some(event => event.id === id)) continue;
+    if (data.events.some(event => event.id === id)) continue;
     data.events.push({
       ...template, id, date,
       zones: template.zones?.map(zone => ({ ...zone, id: `${id}-${zone.id}` })),
     });
   }
+  // Each screening has its own event ID and seat inventory.
+  for (const [templateId, date] of [['movie-paper-moon', saturday], ['movie-river-of-stars', sunday], ['movie-ocean-dreams', saturday], ['movie-monsoon-letters', saturday], ['movie-skyward', sunday], ['movie-golden-hour', sunday]]) {
+    const template = seedEvents.find(event => event.id === templateId)!;
+    for (const show of [
+      { key: 'first', label: 'First show', time: '1:00 PM', screen: 'Screen 1 · 48 seats', capacity: 48 },
+      { key: 'second', label: 'Second show', time: '5:00 PM', screen: 'Screen 2 · 120 seats', capacity: 120 },
+      { key: 'premiere', label: 'Premiere', time: '8:00 PM', screen: 'Screen 3 · 192 seats', capacity: 192 },
+    ]) {
+      const id = `${templateId}-${date}-${show.key}`;
+      if (!data.events.some(event => event.id === id)) {
+        data.events.push({ ...template, id, date, time: show.time, screen: `${show.screen} · ${template.movieFormat || '2D'}`, venueCapacity: show.capacity, subtitle: show.label });
+      }
+    }
+  }
   data.programmeWeekend = saturday;
   return data;
 }
-const fresh = (): State => addWeekendProgramme({ admissionRevision:1, catalogueRevision:4, version: 1, events: seedEvents.map(e => ({ ...e, zones: e.zones?.map(zone => ({...zone})) })), user: null, saved: [], holds: [], bookings: [] });
+const fresh = (): State => addWeekendProgramme({ admissionRevision:1, catalogueRevision:6, version: 1, events: seedEvents.map(e => ({ ...e, zones: e.zones?.map(zone => ({...zone})) })), user: null, saved: [], holds: [], bookings: [] });
 function readState(): State {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
     const value = raw ? JSON.parse(raw) : null;
     if (value?.version === 1 && Array.isArray(value.events) && Array.isArray(value.holds) && Array.isArray(value.bookings) && Array.isArray(value.saved)) {
-      if(value.catalogueRevision!==4){
+      if(value.catalogueRevision!==6){
         value.events=[...value.events,...seedEvents.filter(seed=>!value.events.some((event:EventRecord)=>event.id===seed.id))];
-        value.catalogueRevision=4;
+        value.catalogueRevision=6;
       }
       if(value.admissionRevision!==1){
         const converted=new Set(value.events.filter((event:EventRecord)=>!isMovie(event)&&event.admissionMode!=='ZONE_PASSES').map((event:EventRecord)=>event.id));
@@ -147,6 +179,10 @@ function readState(): State {
         value.admissionRevision=1;
       }
       value.events=value.events.map((event:EventRecord)=>({...event,image:event.image.replace('photo-1565193298357-c5b55ae69e3c','photo-1493106641515-6b5631de4bb9')}));
+      for (const event of value.events as EventRecord[]) {
+        const templateId = event.id.replace(/-\d{4}-\d{2}-\d{2}$/, "");
+        if (previousArtwork.get(templateId) === event.image) event.image = `/events/${templateId}.jpg`;
+      }
       return addWeekendProgramme(value);
     }
   } catch { /* In private/blocked storage this demo remains usable in memory. */ }
@@ -228,7 +264,7 @@ function makeSeats(eventId: string): Seat[] {
     const hold = activeHolds.find(hold => hold.seatIds.includes(id));
     return {
       id, row, number: index + 1, tier, price: (event.moviePricing || defaultMoviePricing)[tier],
-      accessible: row === 'H' && [1, 2, 11, 12].includes(index + 1),
+      accessible: rowIndex === Math.ceil(capacity / 12) - 1 && [1, 2].includes(index + 1),
       status: event.status === 'SOLD_OUT' || seedSold.has(id) || soldSeats.has(id) ? 'sold' : hold ? (hold.userId === state.user?.id ? 'mine' : 'held') : 'available',
     };
   }));

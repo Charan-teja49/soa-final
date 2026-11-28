@@ -1,0 +1,26 @@
+-- Update the built-in sample artwork.
+UPDATE events SET image = CASE id
+  WHEN 'programme-movies-1' THEN '/events/programme-movies-1.jpg'
+  WHEN 'programme-movies-2' THEN '/events/programme-movies-2.jpg'
+  WHEN 'programme-music-1' THEN '/events/programme-music-1.jpg'
+  WHEN 'programme-music-2' THEN '/events/programme-music-2.jpg'
+  WHEN 'programme-comedy-1' THEN '/events/programme-comedy-1.jpg'
+  WHEN 'programme-comedy-2' THEN '/events/programme-comedy-2.jpg'
+  WHEN 'programme-sports-1' THEN '/events/programme-sports-1.jpg'
+  WHEN 'programme-sports-2' THEN '/events/programme-sports-2.jpg'
+  WHEN 'programme-theatre-1' THEN '/events/programme-theatre-1.jpg'
+  WHEN 'programme-theatre-2' THEN '/events/programme-theatre-2.jpg'
+  WHEN 'programme-festivals-1' THEN '/events/programme-festivals-1.jpg'
+  WHEN 'programme-festivals-2' THEN '/events/programme-festivals-2.jpg'
+  WHEN 'programme-workshops-1' THEN '/events/programme-workshops-1.jpg'
+  WHEN 'programme-workshops-2' THEN '/events/programme-workshops-2.jpg'
+  WHEN 'afterglow' THEN '/events/afterglow.jpg'
+  WHEN 'laugh-lines' THEN '/events/laugh-lines.jpg'
+  WHEN 'midnight-echoes' THEN '/events/midnight-echoes.jpg'
+  WHEN 'after-hours' THEN '/events/after-hours.jpg'
+  WHEN 'court-side' THEN '/events/court-side.jpg'
+  WHEN 'krishna-sessions' THEN '/events/krishna-sessions.jpg'
+  WHEN 'guntur-arts' THEN '/events/guntur-arts.jpg'
+  WHEN 'riverfront-passes' THEN '/events/riverfront-passes.jpg'
+  ELSE image END
+WHERE id IN ('programme-movies-1', 'programme-movies-2', 'programme-music-1', 'programme-music-2', 'programme-comedy-1', 'programme-comedy-2', 'programme-sports-1', 'programme-sports-2', 'programme-theatre-1', 'programme-theatre-2', 'programme-festivals-1', 'programme-festivals-2', 'programme-workshops-1', 'programme-workshops-2', 'afterglow', 'laugh-lines', 'midnight-echoes', 'after-hours', 'court-side', 'krishna-sessions', 'guntur-arts', 'riverfront-passes');

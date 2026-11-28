@@ -10,6 +10,8 @@ spring:
     gateway:
       server:
         webflux:
+          httpclient:
+            connect-timeout: 3000
           default-filters:
             - name: RequestRateLimiter
               args:
@@ -30,9 +32,11 @@ spring:
               predicates:
                 - Path=/api/auth/**,/api/users/**,/api/admin/users/**
             - id: events
+              metadata:
+                response-timeout: 15000
               uri: lb://event-service
               predicates:
-                - Path=/api/events/**,/api/venues/**,/api/admin/events
+                - Path=/api/feedback,/api/events/**,/api/venues/**,/api/admin/events
 eureka:
   client:
     service-url:

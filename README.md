@@ -123,3 +123,7 @@ Live runtime verification: with local fixture accounts enabled, run `node script
 Latest checks (28 October 2026): 54 frontend tests, 35 backend tests, 19 live API checks and 17 recorded browser checks passed. All test holds were released and the browser-created fictional event was cancelled. Local database role credentials were repaired once without deleting data; routine startup never resets that role. Both npm run dev and the packaged website were run from the Desktop UPI/Card folder. Payment acceptance still requires merchant test keys and provider testing.
 
 For the browser-only demo, see [Demo setup](DEMO.md).
+
+## Project folders
+
+The React application is in `frontend/` and the Spring services are in `backend/`. From `frontend/`, run `npm run dev:demo` for the standalone demo, or `npm run dev` with Docker Desktop running for the live backend. The root `compose.yml` builds the services and frontend.

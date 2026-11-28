@@ -15,7 +15,7 @@ startup.on('exit',code=>{
   if(code!==0){process.exitCode=code||1;return;}
   if(mode!=='dev')return;
   console.log('\nStarting the website development server. The live backend is ready.\n');
-  active=spawn(process.execPath,[path.join(root,'node_modules','vite','bin','vite.js'),'--host','127.0.0.1'],{cwd:root,stdio:'inherit',windowsHide:true});
+  active=spawn(process.execPath,[path.join(root,'frontend','node_modules','vite','bin','vite.js'),'--host','127.0.0.1'],{cwd:path.join(root,'frontend'),stdio:'inherit',windowsHide:true});
   active.on('error',error=>{console.error(error.message);process.exitCode=1;});active.on('exit',exit=>{process.exitCode=exit||0;});
 });
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{active.kill(signal);});
