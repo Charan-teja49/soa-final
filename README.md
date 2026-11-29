@@ -101,7 +101,7 @@ See **PHASES.md** and **VERIFICATION.md** for executed evidence and remaining la
 
 Java, PostgreSQL and Redis need container/server hosting; the previous static Sites host cannot execute them. `compose.yml` includes a same-origin nginx frontend and gateway for local validation. Public hosting still needs domain/TLS, private networking, a secret manager, least-privilege database accounts, tested backups/restores, monitoring/alerts, dependency/security review, operator processes and real provider acceptance tests. Configure the published hostname as `FRONTEND_ORIGIN` and enable secure cookies. Default host bindings are loopback-only.
 
-Ticket scanning/check-in, email delivery/password recovery and a configurable venue layout editor remain separate launch features. The provided numbered layout must match your actual venue. The current tax/fee calculation is illustrative configuration and requires your business review. These are not silently represented as finished production integrations.
+Ticket scanning/check-in, account recovery and a configurable venue layout editor remain separate launch features. Booking confirmations are available for live bookings and, when explicitly enabled, demo bookings; demo receipts clearly state that no money was charged. The provided numbered layout must match your actual venue. The current tax/fee calculation is illustrative configuration and requires your business review. These are not silently represented as finished production integrations.
 
 ## UPI and card payment choices
 

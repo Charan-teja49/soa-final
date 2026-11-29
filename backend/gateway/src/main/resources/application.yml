@@ -19,24 +19,6 @@ spring:
                 redis-rate-limiter.replenishRate: 20
                 redis-rate-limiter.burstCapacity: 40
           routes:
-            - id: user-openapi
-              uri: lb://user-service
-              predicates:
-                - Path=/openapi/users
-              filters:
-                - SetPath=/v3/api-docs
-            - id: event-openapi
-              uri: lb://event-service
-              predicates:
-                - Path=/openapi/events
-              filters:
-                - SetPath=/v3/api-docs
-            - id: booking-openapi
-              uri: lb://booking-service
-              predicates:
-                - Path=/openapi/bookings
-              filters:
-                - SetPath=/v3/api-docs
             - id: availability
               uri: lb://booking-service
               predicates:
@@ -45,6 +27,14 @@ spring:
               uri: lb://booking-service
               predicates:
                 - Path=/api/bookings/**,/api/payments,/api/payments/**,/api/admin/bookings,/api/admin/payments
+            - id: demo-booking-confirmations
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/demo/booking-confirmations
+            - id: event-reviews
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/events/*/reviews
             - id: users
               uri: lb://user-service
               predicates:
@@ -64,14 +54,3 @@ management:
     web:
       exposure:
         include: health,info
-
-springdoc:
-  swagger-ui:
-    disable-swagger-default-url: true
-    urls:
-      - name: User service
-        url: /openapi/users
-      - name: Event service
-        url: /openapi/events
-      - name: Booking service
-        url: /openapi/bookings

@@ -19,6 +19,12 @@ Docker-only local run: use ../Start-StageFront.ps1. Maven-based verification: mv
 
 Real payment confirmation uses a server-side fetched captured Razorpay payment, verified against stored order, amount and INR currency. Do not re-enable DEMO_PAYMENTS in a live environment. Refund outcomes marked REVIEW require operator reconciliation before retrying. Sample events reject live charges.
 
+Successful live bookings queue one confirmation email per booking. Configure `EMAIL_ENABLED=true`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `EMAIL_FROM` in `backend/.env`; email delivery retries from the transactional outbox if the SMTP relay is temporarily unavailable. The booking hold records the authenticated account email; existing sessions refresh automatically to obtain the email claim.
+
+For the loopback-only browser demo, `DEMO_EMAIL_ENABLED=true` sends a clearly labeled confirmation after the simulated booking succeeds. This uses the checkout email and configured SMTP relay; it does not create a backend booking or charge money. Keep this option disabled on public deployments. Allow the demo origin with `DEMO_FRONTEND_ORIGIN=http://127.0.0.1:5181`.
+
+Event and movie detail pages include shared ratings and reviews. `GET /api/events/{id}/reviews` is public; `PUT /api/events/{id}/reviews` requires authentication and a confirmed booking for that event. A customer can update their own review.
+
 ## Zone-pass API
 
 POST/PATCH events accepts admissionMode RESERVED_SEATING or ZONE_PASSES. Zone events include zones:[{id?,name,price,capacity,admissionType}], where admissionType is FIRST_COME_SEATED or STANDING. Draft configuration is editable; publication locks admission and prices. Combined zone capacity cannot exceed venue capacity.

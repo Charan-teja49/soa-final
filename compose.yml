@@ -58,7 +58,7 @@ services:
       redis: { condition: service_healthy }
       discovery: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8081/actuator/health"]
+      test: ["CMD", "wget", "--quiet", "--output-document=/dev/null", "--timeout=3", "http://localhost:8081/actuator/health"]
       start_period: 45s
       interval: 5s
       timeout: 4s
@@ -96,6 +96,16 @@ services:
       context: ./backend
       args: { SERVICE: booking-service }
     environment:
+      EMAIL_ENABLED: ${EMAIL_ENABLED:-false}
+      DEMO_EMAIL_ENABLED: ${DEMO_EMAIL_ENABLED:-false}
+      EMAIL_FROM: ${EMAIL_FROM:-bookings@stagefront.local}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      MANAGEMENT_HEALTH_MAIL_ENABLED: ${EMAIL_ENABLED:-false}
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
       RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
@@ -116,7 +126,7 @@ services:
       redis: { condition: service_healthy }
       discovery: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8083/actuator/health"]
+      test: ["CMD", "wget", "--quiet", "--output-document=/dev/null", "--timeout=3", "http://localhost:8083/actuator/health"]
       start_period: 45s
       interval: 5s
       timeout: 4s
@@ -132,6 +142,7 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx256m
       REDIS_HOST: redis
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      DEMO_FRONTEND_ORIGIN: ${DEMO_FRONTEND_ORIGIN:-}
     ports:
       - "127.0.0.1:18081:8080"
     depends_on:
@@ -142,7 +153,7 @@ services:
       event-service: { condition: service_healthy }
       booking-service: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8080/actuator/health"]
+      test: ["CMD", "wget", "--quiet", "--output-document=/dev/null", "--timeout=3", "http://localhost:8080/actuator/health"]
       start_period: 45s
       interval: 5s
       timeout: 4s

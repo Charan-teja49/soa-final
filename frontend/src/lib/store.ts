@@ -2,8 +2,9 @@ import {useSyncExternalStore} from 'react';
 import * as demo from './demo-store';
 import {apiRequest,restoreSession,setAccessToken,API_BASE_URL} from './transport';
 import {DEFAULT_CITIES,validateVenue} from './locations';
-import {validateZones} from './admission';
+import {getBookingQuantity,validateZones} from './admission';
 export type {EventRecord,User,Seat,Hold,Booking,AdmissionMode,AdmissionType,ZoneDefinition,ZoneAvailability,ZoneSelection,ZoneBookingItem} from './demo-store';
+export type {EventReview,EventReviews} from './demo-store';
 import type {EventRecord,User,Seat,Hold,Booking,ZoneDefinition,ZoneAvailability,ZoneSelection,ZoneBookingItem} from './demo-store';
 export {formatAdmissionSummary,getBookingQuantity,admissionDescription} from './admission';
 export const DEMO_MODE=import.meta.env.VITE_DATA_MODE==='demo';
@@ -32,6 +33,9 @@ export const getAllBookings=()=>DEMO_MODE?demo.getAllBookings():[...allBookings]
 export const getVenues=()=>DEMO_MODE?demo.getVenues():[...venues];
 export async function saveVenue(input:Omit<demo.DemoVenue,'id'>){if(DEMO_MODE)return demo.saveVenue(input);const result=await apiRequest('/venues',{method:'POST',body:JSON.stringify(input)});await refreshCatalogue();return result}
 export async function confirmDemoPayment(...args:Parameters<typeof demo.confirmDemoPayment>){if(!DEMO_MODE)throw new Error('Simulated payment is only available in demo mode.');return demo.confirmDemoPayment(...args)}
+export async function sendDemoBookingConfirmation(booking:Booking,event:EventRecord){if(!DEMO_MODE)throw new Error('Demo booking emails are only available in demo mode.');const recipientEmail=booking.contactEmail?.trim();if(!recipientEmail)throw new Error('Add an email address to receive the confirmation.');await apiRequest('/demo/booking-confirmations',{method:'POST',body:JSON.stringify({recipientEmail,recipientName:booking.contactName||'Guest',eventTitle:event.title,eventDateTime:`${event.date} ${event.time}`,bookingReference:booking.id,ticketCount:getBookingQuantity(booking),demoTotal:booking.total})})}
+export async function getEventReviews(eventId:string):Promise<demo.EventReviews>{if(DEMO_MODE)return demo.getEventReviews(eventId);return apiRequest(`/events/${encodeURIComponent(eventId)}/reviews`)}
+export async function saveEventReview(eventId:string,rating:number,comment:string):Promise<demo.EventReviews>{if(DEMO_MODE)return demo.saveEventReview(eventId,rating,comment);await apiRequest(`/events/${encodeURIComponent(eventId)}/reviews`,{method:'PUT',body:JSON.stringify({rating,comment})});return getEventReviews(eventId)}
 export const getAvailabilityStatus=(id:string)=>connections.get(id)||{state:DEMO_MODE?'Demo updates':'Connecting',updatedAt:0};
 export const calculatePrice=demo.calculatePrice;
 export function canCancelBooking(booking:Booking){const e=events.find(e=>e.id===booking.eventId);if(DEMO_MODE)return demo.canCancelBooking(booking);return booking.status==='CONFIRMED'&&!!e&&eventInstant(e).getTime()-Date.now()>86400000}

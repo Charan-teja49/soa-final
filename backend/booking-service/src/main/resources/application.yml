@@ -3,6 +3,14 @@ server:
 spring:
   application:
     name: booking-service
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/stagefront_booking}
     username: ${DB_USER:stagefront}
@@ -17,6 +25,10 @@ eureka:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
 stagefront:
   jwt-secret: ${JWT_SECRET}
+  email:
+    enabled: ${EMAIL_ENABLED:false}
+    demo-enabled: ${DEMO_EMAIL_ENABLED:false}
+    from: ${EMAIL_FROM:bookings@stagefront.local}
 management:
   endpoints:
     web:

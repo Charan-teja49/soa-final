@@ -34,12 +34,13 @@ class BookingPostgresTest {
         new JdbcTemplate(source).execute(new ClassPathResource("db/migration/V1__bookings.sql").getContentAsString(StandardCharsets.UTF_8));
         new JdbcTemplate(source).execute(new ClassPathResource("db/migration/V2__razorpay_payments.sql").getContentAsString(StandardCharsets.UTF_8));
         new JdbcTemplate(source).execute(new ClassPathResource("db/migration/V4__zone_pass_inventory.sql").getContentAsString(StandardCharsets.UTF_8));
+        new JdbcTemplate(source).execute(new ClassPathResource("db/migration/V5__booking_emails_and_event_reviews.sql").getContentAsString(StandardCharsets.UTF_8));
     }
     @AfterAll static void close() { if (source != null) source.close(); }
     @BeforeEach void setup() throws Exception {
-        db = new JdbcTemplate(source);db.execute("TRUNCATE payment_events,payment_orders,tickets,booking_seats,inventory,bookings,inventory_events RESTART IDENTITY CASCADE");
+        db = new JdbcTemplate(source);db.execute("TRUNCATE event_reviews,booking_email_outbox,payment_events,payment_orders,tickets,booking_seats,inventory,bookings,inventory_events RESTART IDENTITY CASCADE");
         var events = mock(EventLookup.class);lookup=events;
-        var event = Map.<String,Object>of("id", "test", "price", 1000, "start_time", Instant.now().plusSeconds(604800).toString());
+        var event = Map.<String,Object>of("id", "test", "title", "Test event", "price", 1000, "start_time", Instant.now().plusSeconds(604800).toString());
         when(events.event("test")).thenReturn(event);when(events.onSale("test")).thenReturn(event);
         when(events.seats("test")).thenReturn(List.of(Map.of("seat_id","A1","section","STANDARD"),Map.of("seat_id","A2","section","STANDARD")));
         var redis = mock(RedisLease.class);when(redis.acquire(anyString(),anyList())).thenReturn(() -> {});
@@ -72,6 +73,28 @@ class BookingPostgresTest {
         assertEquals("AVAILABLE",db.queryForObject("SELECT state FROM inventory WHERE seat_id='A1'",String.class));
         assertEquals("CANCELLED",db.queryForObject("SELECT status FROM tickets",String.class));
     }
+    @Test void successfulBookingQueuesOneConfirmationEmailForTheCustomer() {
+        var id=(UUID)engine.hold(user,"test",List.of("A1"),"buyer@example.test").get("id");
+        engine.confirm(user,id,"email-key","DEMO");engine.confirm(user,id,"email-key","DEMO");
+        assertEquals(1,db.queryForObject("SELECT count(*) FROM booking_email_outbox WHERE booking_id=? AND recipient_email='buyer@example.test'",Integer.class,id));
+        assertEquals("Test event",db.queryForObject("SELECT event_title FROM booking_email_outbox WHERE booking_id=?",String.class,id));
+        assertEquals(1,db.queryForObject("SELECT ticket_count FROM booking_email_outbox WHERE booking_id=?",Integer.class,id));
+        assertFalse(engine.booking(id,user).containsKey("customer_email"));
+    }
+    @Test void confirmedBookerCanCreateAndUpdateAnEventReview() {
+        var id=(UUID)engine.hold(user,"test",List.of("A1")).get("id");
+        engine.confirm(user,id,"review-key","DEMO");
+        var controller=new EventReviewController(db);
+        var jwt=org.springframework.security.oauth2.jwt.Jwt.withTokenValue("review-test").header("alg","HS256").subject(user.toString()).build();
+        controller.save("test",jwt,new EventReviewController.Review(4,"A great event"));
+        controller.save("test",jwt,new EventReviewController.Review(5,"Loved this event"));
+        var ratings=(Map<?,?>)controller.reviews("test",jwt);
+        assertEquals(1,ratings.get("reviewCount"));
+        assertEquals(5.0,((Number)ratings.get("averageRating")).doubleValue());
+        assertEquals(true,ratings.get("eligible"));
+        var outsider=org.springframework.security.oauth2.jwt.Jwt.withTokenValue("other-review").header("alg","HS256").subject(UUID.randomUUID().toString()).build();
+        assertThrows(ResponseStatusException.class,()->controller.save("test",outsider,new EventReviewController.Review(5,"Not eligible")));
+    }
     @Test void expiredHoldCannotConfirmAndSeatCanBeReheld() {
         var id=(UUID)engine.hold(user,"test",List.of("A1")).get("id");
         db.update("UPDATE bookings SET expires_at=now()-interval '1 second' WHERE id=?",id);
@@ -97,7 +120,7 @@ class BookingPostgresTest {
     private PaymentService payments(RazorpayClient provider){return new PaymentService(db,new TransactionTemplate(new DataSourceTransactionManager(source)),engine,provider,new com.fasterxml.jackson.databind.ObjectMapper(),"webhook-test-secret");}
     private UUID paymentOrder(UUID booking){var id=UUID.randomUUID();db.update("INSERT INTO payment_orders(id,booking_id,user_id,provider_order_id,amount,status) VALUES(?,?,?,'order_test',105900,'CREATED')",id,booking,user);return id;}
     private Map<String,Object> captured(){return Map.of("id","pay_test","order_id","order_test","status","captured","amount",105900,"currency","INR");}
-    @Test void capturedPaymentConfirmsExactlyOnce(){var booking=(UUID)engine.hold(user,"test",List.of("A1")).get("id");paymentOrder(booking);var service=payments(mock(RazorpayClient.class));service.settle(captured());service.settle(captured());assertEquals("CONFIRMED",engine.booking(booking,user).get("status"));assertEquals(1,db.queryForObject("SELECT count(*) FROM tickets",Integer.class));assertEquals("CAPTURED",db.queryForObject("SELECT status FROM payment_orders",String.class));}
+    @Test void capturedPaymentConfirmsExactlyOnce(){var booking=(UUID)engine.hold(user,"test",List.of("A1"),"buyer@example.test").get("id");paymentOrder(booking);var service=payments(mock(RazorpayClient.class));service.settle(captured());service.settle(captured());assertEquals("CONFIRMED",engine.booking(booking,user).get("status"));assertEquals(1,db.queryForObject("SELECT count(*) FROM tickets",Integer.class));assertEquals("CAPTURED",db.queryForObject("SELECT status FROM payment_orders",String.class));assertEquals(1,db.queryForObject("SELECT count(*) FROM booking_email_outbox WHERE recipient_email='buyer@example.test'",Integer.class));}
     @Test void latePaymentQueuesRefundWithoutSellingReallocatedSeat(){var booking=(UUID)engine.hold(user,"test",List.of("A1")).get("id");paymentOrder(booking);db.update("UPDATE bookings SET expires_at=now()-interval '1 second' WHERE id=?",booking);engine.expire();engine.hold(UUID.randomUUID(),"test",List.of("A1"));payments(mock(RazorpayClient.class)).settle(captured());assertEquals("REFUND_REQUIRED",db.queryForObject("SELECT status FROM payment_orders",String.class));assertEquals(0,db.queryForObject("SELECT count(*) FROM tickets",Integer.class));}
     @Test void amountMismatchNeverIssuesTickets(){var booking=(UUID)engine.hold(user,"test",List.of("A1")).get("id");paymentOrder(booking);var payment=new HashMap<String,Object>(captured());payment.put("amount",1);assertThrows(ResponseStatusException.class,()->payments(mock(RazorpayClient.class)).settle(payment));assertEquals(0,db.queryForObject("SELECT count(*) FROM tickets",Integer.class));}
     @Test void uncapturedPaymentCannotConfirm(){var booking=(UUID)engine.hold(user,"test",List.of("A1")).get("id");paymentOrder(booking);var payment=new HashMap<String,Object>(captured());payment.put("status","authorized");payments(mock(RazorpayClient.class)).settle(payment);assertEquals("HELD",engine.booking(booking,user).get("status"));}

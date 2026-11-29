@@ -35,6 +35,8 @@ export type Booking = {
   paymentMethod?: PaymentMethod; paymentStatus?: string; refundStatus?: string; refundAmount?: number; refundPolicyVersion?: 1; holdId?: string; contactName?: string; contactEmail?: string;
   admissionMode?: AdmissionMode; zoneItems?: ZoneBookingItem[]; subtotal?: number; fee?: number; tax?: number;
 };
+export type EventReview = {rating:number;comment:string;updatedAt:string};
+export type EventReviews = {averageRating:number;reviewCount:number;eligible:boolean;myReview?:EventReview|null;reviews:EventReview[]};
 
 const image = (id: string, width = 1200) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
 export const seedEvents: EventRecord[] = [
@@ -108,7 +110,7 @@ for(const event of seedEvents){
 }
 
 export type DemoVenue = {id:string;name:string;city:string;address:string;capacity:number;latitude?:number;longitude?:number};
-type State = { admissionRevision?:number; admissionNotice?:string; catalogueRevision?:number; programmeWeekend?:string; places?: DemoVenue[]; version: 1; events: EventRecord[]; user: User | null; saved: string[]; holds: Hold[]; bookings: Booking[] };
+type State = { admissionRevision?:number; admissionNotice?:string; catalogueRevision?:number; programmeWeekend?:string; places?: DemoVenue[]; eventReviews?:Record<string,Array<EventReview & {userId:string}>>; version: 1; events: EventRecord[]; user: User | null; saved: string[]; holds: Hold[]; bookings: Booking[] };
 const KEY = 'stagefront-demo-v1';
 export const HOLD_DURATION_MS = 10 * 60 * 1000;
 export const MAX_SEATS = 6;
@@ -143,6 +145,32 @@ function addWeekendProgramme(data: State): State {
       zones: template.zones?.map(zone => ({ ...zone, id: `${id}-${zone.id}` })),
     });
   }
+  // A varied Hyderabad programme keeps every category populated for the demo.
+  const programme = [
+    {category:'Movies', template:'movie-paper-moon', titles:['The Last Horizon','The Lantern Sea','Beyond the Clouds'], images:['programme-movies-1','programme-movies-2','movie-skyward']},
+    {category:'Music', template:'afterglow', titles:['Rooftop Rhythms','The Midnight Set','Acoustic Under Stars'], images:['programme-music-1','programme-music-2','midnight-echoes']},
+    {category:'Comedy', template:'laugh-lines', titles:['The Punchline Club','Laugh Out Loud','Comedy After Dark'], images:['programme-comedy-1','programme-comedy-2','weekend-roast']},
+    {category:'Sports', template:'court-side', titles:['City Basketball Challenge','Badminton Open','The Community Run'], images:['programme-sports-1','programme-sports-2','court-side']},
+    {category:'Theatre', template:'paper-moon', titles:['The Open Door','Letters from Home','A Midsummer Story'], images:['programme-theatre-1','programme-theatre-2','paper-moon']},
+    {category:'Festivals', template:'colour-field', titles:['Garden Arts Festival','City Lights Festival','The Makers Fair'], images:['programme-festivals-1','programme-festivals-2','winter-stories']},
+    {category:'Workshops', template:'clay-club', titles:['Creative Clay Studio','Printmaking Together','Photography Walk'], images:['programme-workshops-1','programme-workshops-2','frame-by-frame']},
+  ];
+  for (const group of programme) {
+    const template=seedEvents.find(event=>event.id===group.template)!;
+    group.titles.forEach((title,index)=>{
+      const date=new Date(`${saturday}T00:00:00Z`);
+      date.setUTCDate(date.getUTCDate()+index);
+      const day=date.toISOString().slice(0,10);
+      const id=`hyderabad-${group.category.toLowerCase()}-${index+1}-${day}`;
+      if(data.events.some(event=>event.id===id))return;
+      data.events.push({...template,id,title,subtitle:'A StageFront demo experience',city:'Hyderabad',
+        venue:group.category==='Movies'?'StageFront Demo Cinema':'Hyderabad Demo Venue',
+        address:'Hyderabad, Telangana (illustrative venue)',latitude:undefined,longitude:undefined,venueId:undefined,
+        date:day,time:'7:00 PM',status:'ON_SALE',image:`/events/${group.images[index]}.jpg`,
+        zones:template.zones?.map(zone=>({...zone,id:`${id}-${zone.id}`})),
+        description:`A fictional ${group.category.toLowerCase()} experience in Hyderabad, created for the StageFront demo.`});
+    });
+  }
   // Each screening has its own event ID and seat inventory.
   for (const [templateId, date] of [['movie-paper-moon', saturday], ['movie-river-of-stars', sunday], ['movie-ocean-dreams', saturday], ['movie-monsoon-letters', saturday], ['movie-skyward', sunday], ['movie-golden-hour', sunday]]) {
     const template = seedEvents.find(event => event.id === templateId)!;
@@ -160,7 +188,7 @@ function addWeekendProgramme(data: State): State {
   data.programmeWeekend = saturday;
   return data;
 }
-const fresh = (): State => addWeekendProgramme({ admissionRevision:1, catalogueRevision:6, version: 1, events: seedEvents.map(e => ({ ...e, zones: e.zones?.map(zone => ({...zone})) })), user: null, saved: [], holds: [], bookings: [] });
+const fresh = (): State => addWeekendProgramme({ admissionRevision:1, catalogueRevision:6, version: 1, events: seedEvents.map(e => ({ ...e, zones: e.zones?.map(zone => ({...zone})) })), user: null, saved: [], holds: [], bookings: [], eventReviews:{} });
 function readState(): State {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
@@ -178,6 +206,7 @@ function readState(): State {
         if(previousHolds!==value.holds.length)value.admissionNotice='Live events now use zone passes. Your unfinished numbered-seat hold was released; please choose a zone again. Confirmed bookings have been preserved.';
         value.admissionRevision=1;
       }
+      value.eventReviews ||= {};
       value.events=value.events.map((event:EventRecord)=>({...event,image:event.image.replace('photo-1565193298357-c5b55ae69e3c','photo-1493106641515-6b5631de4bb9')}));
       for (const event of value.events as EventRecord[]) {
         const templateId = event.id.replace(/-\d{4}-\d{2}-\d{2}$/, "");
@@ -347,6 +376,29 @@ export function releaseHold(id: string) {
   state.holds = state.holds.filter(hold => hold.id !== id || hold.userId !== state.user?.id); persist();
 }
 export const getBookings = () => state.bookings.filter(booking => booking.userId === state.user?.id).sort((a, b) => b.createdAt - a.createdAt);
+export function getEventReviews(eventId:string):EventReviews {
+  refreshFromStorage();
+  const rows=state.eventReviews?.[eventId]||[];
+  const user=state.user;
+  const visible=rows.filter(review=>state.bookings.some(booking=>booking.userId===review.userId&&booking.eventId===eventId&&booking.status==='CONFIRMED'));
+  const reviews=visible.map(({rating,comment,updatedAt})=>({rating,comment,updatedAt}));
+  const myReview=user?reviews.find((_,index)=>visible[index].userId===user.id):undefined;
+  return {averageRating:reviews.length?reviews.reduce((sum,review)=>sum+review.rating,0)/reviews.length:0,reviewCount:reviews.length,eligible:!!user&&state.bookings.some(booking=>booking.userId===user.id&&booking.eventId===eventId&&booking.status==='CONFIRMED'),myReview,reviews};
+}
+export function saveEventReview(eventId:string,rating:number,comment:string):EventReviews {
+  refreshFromStorage();
+  if(!Number.isInteger(rating)||rating<1||rating>5)throw new Error('Choose a rating from 1 to 5.');
+  const text=comment.trim();
+  if(!text||text.length>2000)throw new Error('Write feedback between 1 and 2,000 characters.');
+  const user=state.user;
+  if(!user||!state.bookings.some(booking=>booking.userId===user.id&&booking.eventId===eventId&&booking.status==='CONFIRMED'))throw new Error('A confirmed ticket is required to review this event.');
+  const rows=state.eventReviews??(state.eventReviews={});
+  const previous=rows[eventId]||[];
+  const review={userId:user.id,rating,comment:text,updatedAt:new Date().toISOString()};
+  rows[eventId]=[...previous.filter(item=>item.userId!==user.id),review];
+  persist();
+  return getEventReviews(eventId);
+}
 export const getAllBookings = () => state.user?.role === 'ADMIN' || state.user?.role === 'EVENT_MANAGER' ? [...state.bookings].sort((a, b) => b.createdAt - a.createdAt) : [];
 export const getBooking = (id: string) => getBookings().find(booking => booking.id === id);
 export function confirmHold(id: string, contact?: { name?: string; email?: string; method?: PaymentMethod }): Promise<Booking> {

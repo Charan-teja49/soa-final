@@ -23,12 +23,16 @@ import java.sql.Timestamp;import java.time.*;import java.util.*;import java.util
   }
  }
  public Map<String,Object> hold(UUID user,String event,List<String> seats,List<ZoneItem> zoneItems){
+  return hold(user,event,seats,zoneItems,null);
+ }
+ public Map<String,Object> hold(UUID user,String event,List<String> seats,List<ZoneItem> zoneItems,String email){
   boolean hasSeats=seats!=null&&!seats.isEmpty();boolean hasZones=zoneItems!=null&&!zoneItems.isEmpty();
   if(hasSeats==hasZones)throw error(400,"Choose either numbered seats or zone pass quantities");
-  return hasZones?holdZones(user,event,zoneItems):hold(user,event,seats);
+  return hasZones?holdZones(user,event,zoneItems,email):hold(user,event,seats,email);
  }
- public Map<String,Object> hold(UUID user,String event,List<String> requested){var detail=events.onSale(event);if(detail!=null&&"ZONE_PASSES".equals(detail.get("admission_mode")))throw error(400,"Choose zone pass quantities for this event; seat numbers are not assigned");if(requested==null||requested.isEmpty()||requested.size()>6||requested.stream().anyMatch(s->s==null||s.isBlank())||new HashSet<>(requested).size()!=requested.size())throw error(400,"Select between one and six distinct seats");ensureInventory(event);var seats=requested.stream().sorted().toList();try(var lease=redis.acquire(event,seats)){return tx.execute(status->{var rows=lockSeats(event,seats);if(rows.size()!=seats.size()||rows.stream().anyMatch(r->r.get("zone_id")!=null))throw error(400,"Seat not found");var now=Instant.now();for(var row:rows)if(!row.get("state").equals("AVAILABLE")){if(row.get("state").equals("SOLD"))throw error(409,"Seat "+row.get("seat_id")+" was just reserved. Please choose another seat.");var old=db.queryForMap("SELECT expires_at FROM bookings WHERE id=?",row.get("hold_id"));if(((Timestamp)old.get("expires_at")).toInstant().isAfter(now))throw error(409,"Seat "+row.get("seat_id")+" is currently held by another guest.");}return reserve(user,event,rows,"RESERVED_SEATING");});}catch(ResponseStatusException e){throw e;}catch(Exception e){throw new IllegalStateException(e);}}
- private Map<String,Object> holdZones(UUID user,String event,List<ZoneItem> requested){
+ public Map<String,Object> hold(UUID user,String event,List<String> requested){return hold(user,event,requested,(String)null);}
+ public Map<String,Object> hold(UUID user,String event,List<String> requested,String email){var detail=events.onSale(event);if(detail!=null&&"ZONE_PASSES".equals(detail.get("admission_mode")))throw error(400,"Choose zone pass quantities for this event; seat numbers are not assigned");if(requested==null||requested.isEmpty()||requested.size()>6||requested.stream().anyMatch(s->s==null||s.isBlank())||new HashSet<>(requested).size()!=requested.size())throw error(400,"Select between one and six distinct seats");ensureInventory(event);var seats=requested.stream().sorted().toList();try(var lease=redis.acquire(event,seats)){return tx.execute(status->{var rows=lockSeats(event,seats);if(rows.size()!=seats.size()||rows.stream().anyMatch(r->r.get("zone_id")!=null))throw error(400,"Seat not found");var now=Instant.now();for(var row:rows)if(!row.get("state").equals("AVAILABLE")){if(row.get("state").equals("SOLD"))throw error(409,"Seat "+row.get("seat_id")+" was just reserved. Please choose another seat.");var old=db.queryForMap("SELECT expires_at FROM bookings WHERE id=?",row.get("hold_id"));if(((Timestamp)old.get("expires_at")).toInstant().isAfter(now))throw error(409,"Seat "+row.get("seat_id")+" is currently held by another guest.");}return reserve(user,event,rows,"RESERVED_SEATING",email);});}catch(ResponseStatusException e){throw e;}catch(Exception e){throw new IllegalStateException(e);}}
+ private Map<String,Object> holdZones(UUID user,String event,List<ZoneItem> requested,String email){
   var detail=events.onSale(event);if(detail==null||!"ZONE_PASSES".equals(detail.get("admission_mode")))throw error(400,"Choose numbered seats for this event");
   var ids=new HashSet<String>();long total=0;for(var item:requested){if(item==null||item.zoneId()==null||item.zoneId().isBlank()||item.quantity()<1||item.quantity()>6||!ids.add(item.zoneId()))throw error(400,"Choose valid, distinct zone quantities");total+=item.quantity();}
   if(total<1||total>6)throw error(400,"Select between one and six passes");ensureInventory(event);
@@ -38,31 +42,41 @@ import java.sql.Timestamp;import java.time.*;import java.util.*;import java.util
     var allocated=db.queryForList("SELECT i.* FROM inventory i LEFT JOIN bookings b ON i.hold_id=b.id WHERE i.event_id=? AND i.zone_id=? AND (i.state='AVAILABLE' OR (i.state='HELD' AND b.expires_at<=?)) ORDER BY i.seat_id LIMIT ? FOR UPDATE OF i SKIP LOCKED",event,item.zoneId(),now,item.quantity());
     if(allocated.size()!=item.quantity())throw error(409,"This zone no longer has enough passes. Refresh availability and choose another quantity.");rows.addAll(allocated);
    }
-   return reserve(user,event,rows,"ZONE_PASSES");
+   return reserve(user,event,rows,"ZONE_PASSES",email);
   });
  }
- private Map<String,Object> reserve(UUID user,String event,List<Map<String,Object>> rows,String mode){
+ private Map<String,Object> reserve(UUID user,String event,List<Map<String,Object>> rows,String mode,String email){
   int subtotal=rows.stream().mapToInt(r->((Number)r.get("price")).intValue()).sum();int fee=(int)Math.round(subtotal*.05);int tax=(int)Math.round(fee*.18);var id=UUID.randomUUID();
-  db.update("INSERT INTO bookings(id,user_id,event_id,status,expires_at,subtotal,fee,tax,total,admission_mode) VALUES(?,?,?,'HELD',?,?,?,?,?,?)",id,user,event,Timestamp.from(Instant.now().plusSeconds(holdSeconds)),subtotal,fee,tax,subtotal+fee+tax,mode);
+  db.update("INSERT INTO bookings(id,user_id,event_id,status,expires_at,subtotal,fee,tax,total,admission_mode,customer_email) VALUES(?,?,?,'HELD',?,?,?,?,?,?,?)",id,user,event,Timestamp.from(Instant.now().plusSeconds(holdSeconds)),subtotal,fee,tax,subtotal+fee+tax,mode,email);
   for(var row:rows){var token=row.get("seat_id");db.update("UPDATE inventory SET state='HELD',hold_id=?,version=version+1 WHERE event_id=? AND seat_id=?",id,event,token);db.update("INSERT INTO booking_seats(booking_id,event_id,seat_id,price,zone_id,zone_name,admission_type) VALUES(?,?,?,?,?,?,?)",id,event,token,row.get("price"),row.get("zone_id"),row.get("zone_name"),row.get("admission_type"));}
   changed(event);return booking(id,user);
  }
- public Map<String,Object> confirm(UUID user,UUID id,String key,String paymentMode){if(key==null||key.isBlank()||key.length()>100)throw error(400,"A valid idempotency key is required");return tx.execute(status->{var b=ownedLocked(id,user);if(b.get("status").equals("CONFIRMED"))return booking(id,user);if(!demoPayments||!"DEMO".equals(paymentMode))throw error(503,"Real payment verification is not configured. This installation supports explicitly enabled demo payments only.");if(!b.get("status").equals("HELD"))throw error(409,"This booking cannot be confirmed");events.onSale(b.get("event_id").toString());var seatIds=seatIds(id);var rows=lockSeats(b.get("event_id").toString(),seatIds);if(!((Timestamp)b.get("expires_at")).toInstant().isAfter(Instant.now()))throw error(409,"Your hold has expired. Please choose your seats again.");for(var row:rows)if(!id.equals(row.get("hold_id"))||!row.get("state").equals("HELD"))throw error(409,"Your seats are no longer available");db.update("UPDATE bookings SET status='CONFIRMED',confirm_key=? WHERE id=?",key,id);for(var row:rows){db.update("UPDATE inventory SET state='SOLD',version=version+1 WHERE event_id=? AND seat_id=?",b.get("event_id"),row.get("seat_id"));db.update("INSERT INTO tickets VALUES(?,?,?,?,'ISSUED')",UUID.randomUUID(),id,b.get("event_id"),row.get("seat_id"));}changed(b.get("event_id").toString());return booking(id,user);});}
+ public Map<String,Object> confirm(UUID user,UUID id,String key,String paymentMode){if(key==null||key.isBlank()||key.length()>100)throw error(400,"A valid idempotency key is required");return tx.execute(status->{var b=ownedLocked(id,user);if(b.get("status").equals("CONFIRMED"))return booking(id,user);if(!demoPayments||!"DEMO".equals(paymentMode))throw error(503,"Real payment verification is not configured. This installation supports explicitly enabled demo payments only.");if(!b.get("status").equals("HELD"))throw error(409,"This booking cannot be confirmed");var event=events.onSale(b.get("event_id").toString());var seatIds=seatIds(id);var rows=lockSeats(b.get("event_id").toString(),seatIds);if(!((Timestamp)b.get("expires_at")).toInstant().isAfter(Instant.now()))throw error(409,"Your hold has expired. Please choose your seats again.");for(var row:rows)if(!id.equals(row.get("hold_id"))||!row.get("state").equals("HELD"))throw error(409,"Your seats are no longer available");db.update("UPDATE bookings SET status='CONFIRMED',confirm_key=? WHERE id=?",key,id);for(var row:rows){db.update("UPDATE inventory SET state='SOLD',version=version+1 WHERE event_id=? AND seat_id=?",b.get("event_id"),row.get("seat_id"));db.update("INSERT INTO tickets VALUES(?,?,?,?,'ISSUED')",UUID.randomUUID(),id,b.get("event_id"),row.get("seat_id"));}queueConfirmation(id,event);changed(b.get("event_id").toString());return booking(id,user);});}
 
  public boolean settleCaptured(UUID id,String paymentId){return tx.execute(status->{
   var b=db.queryForMap("SELECT * FROM bookings WHERE id=? FOR UPDATE",id);
   if("CONFIRMED".equals(b.get("status")))return true;
   if(!"HELD".equals(b.get("status"))||!((Timestamp)b.get("expires_at")).toInstant().isAfter(Instant.now()))return false;
-  try{events.onSale(b.get("event_id").toString());}catch(ResponseStatusException unavailable){if(unavailable.getStatusCode().value()<500)return false;throw unavailable;}
+  Map<String,Object> event;try{event=events.onSale(b.get("event_id").toString());}catch(ResponseStatusException unavailable){if(unavailable.getStatusCode().value()<500)return false;throw unavailable;}
   var rows=lockSeats(b.get("event_id").toString(),seatIds(id));
   if(!((Timestamp)b.get("expires_at")).toInstant().isAfter(Instant.now())||rows.isEmpty()||rows.stream().anyMatch(row->!id.equals(row.get("hold_id"))||!"HELD".equals(row.get("state"))))return false;
   db.update("UPDATE bookings SET status='CONFIRMED',confirm_key=? WHERE id=?","razorpay:"+paymentId,id);
   for(var row:rows){db.update("UPDATE inventory SET state='SOLD',version=version+1 WHERE event_id=? AND seat_id=?",b.get("event_id"),row.get("seat_id"));db.update("INSERT INTO tickets VALUES(?,?,?,?,'ISSUED')",UUID.randomUUID(),id,b.get("event_id"),row.get("seat_id"));}
+  queueConfirmation(id,event);
   changed(b.get("event_id").toString());return true;
  });}
+ private void queueConfirmation(UUID bookingId,Map<String,Object> event){
+  String title=Objects.toString(event.get("title"),event.get("id").toString());
+  db.update("""
+   INSERT INTO booking_email_outbox(booking_id,recipient_email,event_id,event_title,event_start,booking_total,ticket_count)
+   SELECT b.id,b.customer_email,b.event_id,?,?,b.total,(SELECT count(*) FROM tickets WHERE booking_id=b.id)
+   FROM bookings b WHERE b.id=? AND b.customer_email IS NOT NULL
+   ON CONFLICT(booking_id) DO NOTHING
+   """,title,Timestamp.from(Instant.parse(event.get("start_time").toString())),bookingId);
+ }
  public Map<String,Object> cancel(UUID user,UUID id){return tx.execute(status->{var b=ownedLocked(id,user);if(b.get("status").equals("CANCELLED"))return booking(id,user);if(b.get("status").equals("EXPIRED"))throw error(409,"This hold already expired");var event=events.event(b.get("event_id").toString());if(b.get("status").equals("CONFIRMED")&&!Instant.parse(event.get("start_time").toString()).isAfter(Instant.now().plusSeconds(86400)))throw error(409,"Cancellation closes 24 hours before the event");lockSeats(b.get("event_id").toString(),seatIds(id));db.update("UPDATE bookings SET status='CANCELLED' WHERE id=?",id);db.update("UPDATE tickets SET status='CANCELLED' WHERE booking_id=?",id);db.update("UPDATE inventory SET state='AVAILABLE',hold_id=null,version=version+1 WHERE hold_id=?",id);changed(b.get("event_id").toString());return booking(id,user);});}
  public Map<String,Object> booking(UUID id,UUID user){
-  var b=db.queryForMap("SELECT * FROM bookings WHERE id=? AND user_id=?",id,user);var out=new LinkedHashMap<>(b);
+  var b=db.queryForMap("SELECT * FROM bookings WHERE id=? AND user_id=?",id,user);var out=new LinkedHashMap<>(b);out.remove("customer_email");
   if(b.get("status").equals("HELD")&&!((Timestamp)b.get("expires_at")).toInstant().isAfter(Instant.now()))out.put("status","EXPIRED");
   boolean zones="ZONE_PASSES".equals(b.get("admission_mode"));
   out.put("seats",zones?List.of():db.queryForList("SELECT seat_id,price FROM booking_seats WHERE booking_id=? ORDER BY seat_id",id));
