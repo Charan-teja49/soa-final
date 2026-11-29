@@ -2,7 +2,6 @@ services:
   - type: web
     name: stagefront-demo
     runtime: static
-    plan: free
     rootDir: frontend
     buildCommand: npm ci && npm run build:demo
     staticPublishPath: dist
